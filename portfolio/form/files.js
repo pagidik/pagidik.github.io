@@ -1,4 +1,4 @@
-/* One portable file. Any glTF viewer sees the colored geometry. Formwork
+/* One portable file. Any glTF viewer sees the colored geometry. Loftbrush
    also keeps the editable strokes in an optional glTF extras field. */
 'use strict';
 (() => {
@@ -16,7 +16,7 @@
     }))};
   }
   function parse(data){
-    const fail=()=>{throw new Error('Choose a GLB saved by Formwork.')};
+    const fail=()=>{throw new Error('Choose a sketch exported from Loftbrush.')};
     if(data?.version!==1||!Array.isArray(data.strokes)||data.strokes.length>320)fail();
     const strokes=data.strokes.map(s=>{
       if(!s||typeof s.ink!=='string'||!Object.hasOwn(C.inks,s.ink)||
@@ -33,7 +33,7 @@
     return strokes;
   }
   async function read(file){
-    const fail=()=>{throw new Error('Choose a GLB saved by Formwork.')};
+    const fail=()=>{throw new Error('Choose a sketch exported from Loftbrush.')};
     if(file.size>maxFile||file.size<28)fail();
     const header=new DataView(await file.slice(0,20).arrayBuffer());
     const bytes=header.getUint32(12,true);
@@ -83,8 +83,8 @@
       return {buffer:0,byteOffset,byteLength:array.byteLength,target:array===indices?34963:34962};
     });
     const metadata={
-      asset:{version:'2.0',generator:'Formwork'},scene:0,scenes:[{nodes:[0]}],
-      nodes:[{mesh:0,scale:[.1,.1,.1],name:'Formwork'}],
+      asset:{version:'2.0',generator:'Loftbrush'},scene:0,scenes:[{nodes:[0]}],
+      nodes:[{mesh:0,scale:[.1,.1,.1],name:'Loftbrush'}],
       meshes:[{primitives:[{attributes:{POSITION:0,NORMAL:1,COLOR_0:2},indices:3,material:0}]}],
       materials:[{name:'Ink',doubleSided:true,pbrMetallicRoughness:{metallicFactor:.06,roughnessFactor:.34}}],
       buffers:[{byteLength:offset}],bufferViews,
@@ -92,6 +92,7 @@
         {bufferView:1,componentType:5126,count:points,type:'VEC3'},
         {bufferView:2,componentType:5126,count:points,type:'VEC3'},
         {bufferView:3,componentType:5125,count:faces,type:'SCALAR'}],
+      // Keep the original key so saved sketches can travel between versions.
       extras:{formwork:{...documentOf(strokes),camera:readCamera(camera)||undefined}}
     };
     const text=new TextEncoder().encode(JSON.stringify(metadata));

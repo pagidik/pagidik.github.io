@@ -193,7 +193,7 @@
  // The portfolio remains mounted under each project. Escape and Back return
  // to the same scroll position. The iframe is destroyed on close to stop audio and animation.
  const player=$('#player'),panels=all('.sheet');
- const names={fit:'CAD verifier',bikeco:'BikeCo',guard:'Scientist-Guard',road:'LiDAR lab',sidequest:'Sidequest',clover:'Clover Pocket',formwork:'Formwork',draftline:'Draftline'};
+ const names={fit:'CAD verifier',bikeco:'BikeCo',guard:'Scientist-Guard',road:'LiDAR lab',sidequest:'Sidequest',clover:'Clover Pocket',loftbrush:'Loftbrush',draftline:'Draftline'};
  const starts=Object.fromEntries(all('[data-demo]').map(a=>[a.dataset.demo,a]));
  let open=null,invoker=null,frame=null,returnTo='',backY=null;
  // Save the small amount of UI state needed to return to the same section
@@ -238,6 +238,10 @@
      player.dataset.project=id;
      player.setAttribute('aria-label',names[id]);frame.title=names[id];
      frame.src=starts[id].href;frame.allow='fullscreen';
+     if(id==='loftbrush'&&source?.closest('.hero')){
+       const angle=$('#koi').dataset.angle;
+       if(angle)frame.src+='#angle='+angle;
+     }
      player.append(frame);
    }
    open.showModal();open.scrollTop=0;
@@ -258,7 +262,11 @@
    else history.replaceState(null,'',location.href.split('#')[0]);
  }
  function navigate(){
-   const hash=location.hash.slice(1);
+   let hash=location.hash.slice(1);
+   if(hash==='view-formwork'){
+     hash='view-loftbrush';
+     history.replaceState(history.state,'','#'+hash);
+   }
    if(hash==='speaking'){display('speaking');return}
    if(hash.startsWith('view-')){
      if(history.state?.backY!=null)backY=history.state.backY;

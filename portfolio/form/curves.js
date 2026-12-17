@@ -1,4 +1,4 @@
-/* Formwork | A stroke is a list of world-space [x,y,z,radius] samples.
+/* Loftbrush | A stroke is a list of world-space [x,y,z,radius] samples.
    The display, picking, undo and file export all use that same list. */
 'use strict';
 (() => {

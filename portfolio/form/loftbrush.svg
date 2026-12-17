@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="rise" x1="0" y1="1" x2=".76" y2=".04">
+      <stop stop-color="#9d2a0a"/><stop offset=".56" stop-color="#fb4c0b"/><stop offset="1" stop-color="#ffad22"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0" y1=".7" x2=".9" y2=".4">
+      <stop stop-color="#ff9820"/><stop offset=".47" stop-color="#f34108"/><stop offset="1" stop-color="#cc3312"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#rise)" fill-rule="evenodd" d="M4 33C10 34 37 18 34 7C31-3 13 8 9 32L16 34C17 18 25 7 29 8C34 10 14 30 4 33Z"/>
+  <path fill="url(#sweep)" d="M13 19C7 29 5 42 16 44C26 46 29 31 40 31L46 23C32 22 27 39 19 38C14 37 14 30 17 21Z"/>
+  <path fill="#ff790e" d="M24 44C30 42 35 33 43 34C39 38 35 45 24 44Z"/>
+</svg>

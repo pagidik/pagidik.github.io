@@ -17,6 +17,10 @@ The surface area he works on:
 - Design validation and manufacturability analysis
 - CAD agent frameworks and skill systems
 
+## Featured project
+
+- [Loftbrush](https://kishorepagidi.com/loftbrush/) is Kishore’s browser-based 3D sketchbook. Draw in space, reshape individual strokes, or download an editable GLB model. The [portfolio](https://kishorepagidi.com/) lets you rotate a koi and replay its 110 strokes.
+
 ## Selected experience
 
 1. Developed the Vibe CADing vision for conversational, AI-assisted CAD workflows.

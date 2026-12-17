@@ -102,7 +102,7 @@
     exportCanvas.toBlob(blob=>{
       if(!blob){status('Could not export this view.');return}
       const a=document.createElement('a'),url=URL.createObjectURL(blob);
-      a.download='Formwork-'+arm.mode+'.png';a.href=url;a.click();
+      a.download='Loftbrush-'+arm.mode+'.png';a.href=url;a.click();
       setTimeout(()=>URL.revokeObjectURL(url),30000);status('PNG ready. Check your browser downloads.');
     });
   };

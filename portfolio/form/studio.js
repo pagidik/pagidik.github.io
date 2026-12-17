@@ -6,6 +6,7 @@
   const {max,min,sin,cos,hypot,PI,abs}=Math;
   const stage=$('stage'),space=$('space'),hint=$('hint'),profile=$('profile');
   const guide=space.getContext('2d'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  // Existing sketches stay in the same session across the rename.
   const draftKey='kp.formwork.space.1';
   const brush={ink:'flame',style:'ink',repeat:1,width:22,flow:true};
   const past=[],future=[],pointers=new Map();
@@ -901,7 +902,7 @@
   function save(blob,ext){
     if(!blob)throw new Error('File could not be created.');
     const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.download='Formwork-'+(doc.key||'sketch')+'.'+ext;a.href=url;
+    a.download='Loftbrush-'+(doc.key||'sketch')+'.'+ext;a.href=url;
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
   async function download(ext){
@@ -932,7 +933,7 @@
       $('gallery-panel').close();load(sheet(strokes));restoreCamera(camera);remember();useTool('orbit');
       announce('Opened your sketch. Use Pull to select and reshape any stroke.');
     }catch{
-      $('file-error').hidden=false;$('file-error').textContent='Choose a GLB exported by Formwork. Your sketch is unchanged.';
+      $('file-error').hidden=false;$('file-error').textContent='Choose a GLB exported by Loftbrush. Your sketch is unchanged.';
     }finally{$('open-file').disabled=false}
   };
 
@@ -983,9 +984,15 @@
   if(!restored)doc=sheet(studies.koi.make(),'koi',true);
   resize();
   if(restored)restoreCamera(restored);
+  // A visitor who already turned the koi should see the same side here.
+  const angle=new URLSearchParams(location.hash.slice(1)).get('angle')?.split(',').map(Number);
+  const fromPreview=angle?.length===2&&angle.every(Number.isFinite)&&abs(angle[1])<=PI/2;
+  if(!restored&&fromPreview){
+    [yaw,pitch]=angle;manualView=true;fit();
+  }
   new ResizeObserver(resize).observe(stage);
   useTool('draw');refresh();
-  if(!restored&&!reduced.matches){
+  if(!restored&&!fromPreview&&!reduced.matches){
     const startYaw=yaw; yaw-=.45;pitch+=.105;
     ({aim,scale}=framed(doc.strokes,yaw,pitch,.81));syncView();
     spinTo(startYaw,studies.koi.pitch,2100,true);

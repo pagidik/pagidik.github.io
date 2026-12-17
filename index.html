@@ -7,33 +7,40 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f8f7f3">
   <title>Kishore Pagidi — AI product manager at SOLIDWORKS</title>
-  <meta name="description" content="Kishore Reddy Pagidi works on AI for computer-aided design at SOLIDWORKS. Try his CAD models, robotics experiments, LiDAR maps and browser games.">
+  <meta name="description" content="Kishore Reddy Pagidi works on AI for computer-aided design at SOLIDWORKS. Draw in 3D with Loftbrush, then explore his CAD and robotics projects.">
   <meta name="author" content="Kishore Reddy Pagidi">
   <meta property="og:type" content="profile">
   <meta property="og:site_name" content="Kishore Pagidi">
   <meta property="og:title" content="Kishore Pagidi — AI for engineers">
   <meta property="og:url" content="https://kishorepagidi.com/">
-  <meta property="og:description" content="Kishore Reddy Pagidi works on AI for computer-aided design at SOLIDWORKS. Try his CAD models, robotics experiments, LiDAR maps and browser games.">
-  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/index.jpg">
+  <meta property="og:description" content="Kishore Reddy Pagidi works on AI for computer-aided design at SOLIDWORKS. Draw in 3D with Loftbrush, then explore his CAD and robotics projects.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/spotlight.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Kishore Pagidi — AI for engineers">
+  <meta property="og:image:alt" content="Kishore Pagidi and a koi drawn in 110 strokes in Loftbrush">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://kishorepagidi.com/">
   <link rel="alternate" type="text/plain" href="llms.txt" title="Site index">
   <link rel="icon" href="portfolio/site/mark.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="portfolio/arm/solid.webp" fetchpriority="high">
+  <link rel="preload" as="font" href="portfolio/media/Syne.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="portfolio/media/Plus.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="portfolio/form/cover.webp" fetchpriority="high">
   <link rel="stylesheet" href="portfolio/site/site.css">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Kishore Reddy Pagidi","alternateName":"Kishore Pagidi","url":"https://kishorepagidi.com/","jobTitle":"AI Product Manager","image":"https://kishorepagidi.com/images/assets-website/8.jpg","worksFor":{"@type":"Organization","name":"SOLIDWORKS","parentOrganization":{"@type":"Organization","name":"Dassault Systèmes"}},"alumniOf":{"@type":"CollegeOrUniversity","name":"Northeastern University"},"sameAs":["https://github.com/pagidik","https://www.linkedin.com/in/kishore005/","https://medium.com/@kishorereddy097","https://scholar.google.com/citations?user=HM4-fvoAAAAJ"]}
   </script>
-  <script src="portfolio/arm/arm.js" defer></script>
   <link rel="stylesheet" href="portfolio/journal/journal.css">
   <link rel="stylesheet" href="portfolio/drive/site.css">
   <link rel="stylesheet" href="portfolio/site/chapters.css">
   <script src="portfolio/site/atlas.js" defer></script>
   <link rel="stylesheet" href="portfolio/exhibits/shelf.css">
-  <script src="portfolio/site/site.js" defer></script>
+  <link rel="stylesheet" href="portfolio/site/spotlight.css">
+  <script src="portfolio/arm/arm.js?v=2" defer></script>
+  <script src="portfolio/site/site.js?v=2" defer></script>
+  <script src="portfolio/form/curves.js?v=2" defer></script>
+  <script src="portfolio/form/stage.js?v=2" defer></script>
+  <script src="portfolio/form/sketches.js?v=2" defer></script>
+  <script src="portfolio/site/spotlight.js" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to main content</a>
@@ -79,34 +86,34 @@
   <section id="hero" class="hero shell" aria-labelledby="name">
     <div class="intro">
       <p class="role meta"><span class="hash" aria-hidden="true"></span>AI product manager <span class="slash">/</span> SOLIDWORKS</p>
-      <h1 id="name">Kishore<br>Pagidi<span class="period" aria-hidden="true"></span></h1>
+      <h1 id="name">Kishore<br> Pagidi<span class="period" aria-hidden="true"></span></h1>
       <p class="lead">I build AI tools for mechanical engineers and study how robots learn from people.</p>
       <div class="hero-links">
-        <a class="primary" href="#work" data-open="directory" aria-haspopup="dialog">View 12 projects<svg aria-hidden="true" viewBox="0 0 24 24" class="grid-icon"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg></a>
-        <button class="plain" type="button" data-open="trials" aria-haspopup="dialog">Real robot trials<svg aria-hidden="true"><use href="#forward"/></svg></button>
+        <a class="primary" href="loftbrush/" data-demo="loftbrush" aria-haspopup="dialog">Try Loftbrush<svg aria-hidden="true"><use href="#ne"/></svg></a>
+        <a class="plain" href="#work" data-open="directory" aria-haspopup="dialog">All 12 projects<svg aria-hidden="true" viewBox="0 0 24 24" class="grid-icon"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg></a>
       </div>
     </div>
-    <figure class="stage" aria-label="Interactive Formwork sample">
-      <div class="viewport">
-        <span class="registration" aria-hidden="true"></span>
-        <span class="registration" aria-hidden="true"></span>
-        <span class="registration" aria-hidden="true"></span>
-        <span class="registration" aria-hidden="true"></span>
-        <div class="caption">
-          <button type="button" class="sample meta" id="lift"><svg aria-hidden="true"><use href="#lift-icon"/></svg><span>Lift the mug</span></button>
-          <span class="drag"><svg aria-hidden="true"><use href="#orbit"/></svg>Drag the mug or rotate</span>
-        </div>
-        <studio-arm interactive mode="solid" aria-label="Orange robot holding a blue mug. Drag to rotate. Drag the mug to move it, or hold Shift and press arrow keys. Press Home to reset."></studio-arm>
-        <noscript><img src="portfolio/arm/solid.webp" alt="An orange robot arm grasps the handle of a blue mug." width="1250" height="1060"></noscript>
-      </div>
-      <figcaption class="toolbar">
-        <div class="mode-switch" role="group" aria-label="Model views">
-          <button data-mode="solid" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#cube"/></svg>Solid</button>
-          <button data-mode="drawing" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#box"/></svg>Drawing</button>
-          <button data-mode="exploded" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#layer"/></svg>Exploded</button>
-        </div>
-        <button type="button" class="reset" title="Reset model view" aria-label="Reset model view"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+    <figure class="spotlight" id="loftbrush" aria-labelledby="spot-title">
+      <figcaption>
+        <a class="spot-word" href="loftbrush/" data-open="loftbrush" aria-haspopup="dialog">
+          <img src="portfolio/form/loftbrush.svg" width="36" height="36" alt="">
+          <h2 id="spot-title">Loftbrush</h2>
+        </a>
+        <span class="meta">3D sketchbook</span>
       </figcaption>
+      <div class="sketch-view">
+        <img src="portfolio/form/cover.webp" width="1480" height="900" alt="An orange and ivory koi made from sweeping 3D brushstrokes." fetchpriority="high">
+        <canvas aria-hidden="true"></canvas>
+        <canvas id="koi" role="button" aria-label="Open Loftbrush. Drag the koi or use the arrow keys to turn it. Press Home to reset." title="Open this view in Loftbrush" hidden></canvas>
+      </div>
+      <div class="sketch-controls" hidden>
+        <button type="button" class="sketch-play" aria-label="Replay the koi drawing" title="Replay the koi drawing"><svg aria-hidden="true"><use href="#play"/></svg></button>
+        <label class="scrub">
+          <span>110 strokes</span>
+          <input aria-label="Strokes visible" min="1" max="110" value="110" type="range">
+        </label>
+        <button type="button" class="sketch-turn" title="Turn the koi" aria-label="Turn the koi"><svg aria-hidden="true"><use href="#orbit"/></svg><span>Drag to turn</span></button>
+      </div>
     </figure>
   </section>
   <div id="impact" class="shell highlights" aria-label="Career highlights" role="group">
@@ -208,7 +215,7 @@
           <p class="kicker">Robot learning · CoRL 2023</p>
           <h3>Same task, different mug.</h3>
           <p>Teach a robot to hang one mug. Now hand it a wider one. Our team studied how to adapt a single demonstration to a new shape. Move the slider to see the idea.</p>
-          <div class="actions"><button type="button" class="plain" data-open="trials" aria-haspopup="dialog">See the real trials<svg aria-hidden="true"><use href="#forward"/></svg></button><a class="plain" href="writing/from-segments-to-skills.html">Read the story<svg aria-hidden="true"><use href="#forward"/></svg></a></div>
+          <div class="actions"><button type="button" class="plain" data-open="trials" aria-haspopup="dialog">Real robot trials<svg aria-hidden="true"><use href="#forward"/></svg></button><button class="plain" type="button" data-open="arm-study" aria-haspopup="dialog">Try the arm<svg aria-hidden="true"><use href="#forward"/></svg></button><a class="plain" href="writing/from-segments-to-skills.html">Read the story<svg aria-hidden="true"><use href="#forward"/></svg></a></div>
         </article>
         <article id="survey">
           <figure class="tolerance" data-error="false">
@@ -416,9 +423,9 @@
       </div>
     </div>
     <div class="shell side" id="playground">
-      <a class="toy" data-demo="formwork" href="Formwork.html">
+      <a class="toy" data-open="loftbrush" href="loftbrush/">
         <div class="toy-art form"><img alt="An orange koi drawn with sweeping three-dimensional strokes" src="portfolio/form/cover.webp" width="1480" height="900" loading="lazy"></div>
-        <div><p class="eyebrow">3D sketchbook</p><h3>Formwork <svg aria-hidden="true"><use href="#ne"/></svg></h3>
+        <div><p class="eyebrow">3D sketchbook</p><h3>Loftbrush <svg aria-hidden="true"><use href="#ne"/></svg></h3>
         <p>Draw in midair. Wind a spring with one stroke, reshape a koi or export your own 3D model.</p></div>
       </a>
 <a class="toy" data-demo="sidequest" href="Sidequest.html">
@@ -455,6 +462,11 @@
 <span id="announcement" class="sr" role="status"></span>
 <dialog class="sheet" id="directory" aria-labelledby="directory-title">
   <div class="sheet-bar"><h2 id="directory-title">Project index<span>.</span></h2><button type="button" class="close" data-close aria-label="Close project index"><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+  <a href="loftbrush/" class="featured-link" data-launch="loftbrush">
+    <img src="portfolio/form/koi.webp" width="510" height="365" alt="" loading="lazy">
+    <span><small class="meta">Featured project</small><b>Loftbrush</b></span>
+    <span>Sketch in 3D</span><svg aria-hidden="true"><use href="#ne"/></svg>
+  </a>
   <div class="catalog">
     <section>
       <h3>Design &amp; manufacturing</h3>
@@ -473,12 +485,39 @@
     <section>
       <h3>After hours</h3>
       <a href="Draftline.html" data-launch="draftline"><span class="tile"><img src="portfolio/drive/portrait.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Draftline</b><small>Race a coastal circuit</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
-      <a href="Formwork.html" data-launch="formwork"><span class="tile"><img src="portfolio/form/koi.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Formwork</b><small>Sketch in 3D</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
       <a href="Sidequest.html" data-launch="sidequest"><span class="tile"><img src="portfolio/exhibits/village-cover.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Sidequest</b><small>Restore a tiny café</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
       <a href="Clover.html" data-launch="clover"><span class="tile"><img src="portfolio/exhibits/hands3.jpg" alt="" loading="lazy" width="74" height="58"></span><span><b>Clover Pocket</b><small>Try a plant handoff</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
+      <a class="archive-link" href="projects.html">Older projects <svg aria-hidden="true"><use href="#forward"/></svg></a>
     </section>
   </div>
-  <div class="index-foot"><a class="plain" href="projects.html">Older projects <svg aria-hidden="true"><use href="#forward"/></svg></a></div>
+</dialog>
+<dialog class="sheet" id="arm-study" aria-labelledby="arm-title">
+  <div class="sheet-bar">
+    <p class="meta" id="arm-title">Robot arm · Interactive model</p>
+    <button type="button" class="close" data-close aria-label="Close robot model"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  </div>
+    <figure class="stage" aria-label="Interactive robot illustration">
+      <div class="viewport">
+        <span class="registration" aria-hidden="true"></span>
+        <span class="registration" aria-hidden="true"></span>
+        <span class="registration" aria-hidden="true"></span>
+        <span class="registration" aria-hidden="true"></span>
+        <div class="caption">
+          <button type="button" class="sample meta" id="lift"><svg aria-hidden="true"><use href="#lift-icon"/></svg><span>Lift the mug</span></button>
+          <span class="drag"><svg aria-hidden="true"><use href="#orbit"/></svg>Drag the mug or rotate</span>
+        </div>
+        <studio-arm interactive mode="solid" aria-label="Orange robot holding a blue mug. Drag to rotate. Drag the mug to move it, or hold Shift and press arrow keys. Press Home to reset."></studio-arm>
+        <noscript><img src="portfolio/arm/solid.webp" alt="An orange robot arm grasps the handle of a blue mug." width="1250" height="1060"></noscript>
+      </div>
+      <figcaption class="toolbar">
+        <div class="mode-switch" role="group" aria-label="Model views">
+          <button data-mode="solid" type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#cube"/></svg>Solid</button>
+          <button data-mode="drawing" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#box"/></svg>Drawing</button>
+          <button data-mode="exploded" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#layer"/></svg>Exploded</button>
+        </div>
+        <button type="button" class="reset" title="Reset model view" aria-label="Reset model view"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+      </figcaption>
+    </figure>
 </dialog>
 <dialog class="sheet" id="trials" aria-labelledby="trials-title">
   <div class="sheet-bar"><p class="meta">Robotics / CoRL 2023</p><button type="button" class="close" data-close aria-label="Close panel"><svg aria-hidden="true"><use href="#cross"/></svg></button></div>

@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-assert.match(html, /<h1 id="name">Kishore<br>Pagidi/);
+assert.match(html, /<h1 id="name">Kishore<br>\s*Pagidi/);
 assert.match(html, /I build AI tools for mechanical engineers/);
 assert.match(html, /<noscript><img src="portfolio\/arm\/solid\.webp"/);
 assert.equal((html.match(/id="impact"/g) || []).length, 1);
@@ -32,13 +32,17 @@ assert.equal(launches.length, 12);
 assert.equal(new Set(launches).size, 12, 'The project index must list distinct projects');
 const demos = [...html.matchAll(/<a [^>]*data-demo="([^"]+)"[^>]*>/g)];
 assert.equal(demos.length, 8);
+assert.equal(launches[0], 'loftbrush', 'Open the index with the featured sketchbook');
+assert.equal(demos[0][1], 'loftbrush');
+assert.ok(html.indexOf('id="loftbrush"') < html.indexOf('id="impact"'));
+assert.match(fs.readFileSync(path.join(root,'Formwork.html'), 'utf8'), /http-equiv="refresh" content="0; url=loftbrush\/"/);
 for (const [, name] of demos) assert.ok(launches.includes(name), 'Missing project in index ' + name);
 for (const key of launches) {
     assert.ok(ids.includes(key) || demos.some(([, name]) => name === key), 'Unrecognized project ' + key);
 }
 for (const [anchor] of demos) {
     const target = /href="([^"]+)"/.exec(anchor)[1];
-    const demo = fs.readFileSync(path.join(root, target), 'utf8');
+    const demo = fs.readFileSync(path.join(root, target, target.endsWith('/') ? 'index.html' : ''), 'utf8');
     assert.ok(demo.includes('portfolio/site/project.js'), 'Must support Back and Escape ' + target);
     assert.ok(demo.includes('data-home'), 'Expected a link back to the portfolio ' + target);
 }
