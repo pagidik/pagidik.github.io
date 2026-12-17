@@ -301,4 +301,20 @@ dt{font-weight:750;font-size:14px}
  :root{--sw:clamp(24px,calc((100dvh - 123px)/6),34px)}
  #colors button:nth-child(n+6){display:none}
 }
+@media(max-height:570px) and (min-width:461px){
+ #caption{display:flex;inset:auto auto 9px 9px;transform:none;gap:7px}
+ #caption div{display:none}
+ #replay{min-width:34px;min-height:34px}
+ .tools{width:min(490px,calc(100vw - 100px))}
+}
+@media(max-height:570px) and (min-width:461px) and (max-width:620px){
+ .tools button{font-size:10px;flex-direction:column;gap:1px}
+}
+@media(max-height:570px) and (min-width:825px){
+ #caption div{display:grid;gap:3px}
+ #caption b{font-size:12px}
+ #caption span{font-size:10px}
+ #lesson{display:inline-flex;inset:auto 10px 8px auto;transform:none;min-height:36px;font-size:12px;padding-inline:11px}
+ #lesson svg{width:18px;height:18px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

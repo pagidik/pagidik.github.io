@@ -155,18 +155,18 @@
     ctx.restore();
   }
   function stage(surface,paper,redraw){
+    // Resizing a visible WebGL canvas can leave WebKit presenting a blank
+    // layer after export or rotation. Keep rendering separate from display.
+    const gpu=canvas(),display=surface.getContext('2d');
     let render,useGL=false;
-    try{render=studio(surface);useGL=!!render}catch{}
+    try{render=studio(gpu);useGL=!!render}catch{}
     const fallback=()=>{
-      const replacement=canvas();
-      surface.hidden=true;surface.after(replacement);
-      render=raster(replacement);surface=replacement;useGL=false;
-      surface.className='model';surface.setAttribute('aria-hidden','true');
+      render=raster(surface);useGL=false;
       doc.body.dataset.engine='cpu';
     };
     if(useGL){
       doc.body.dataset.engine='webgl';
-      surface.addEventListener('webglcontextlost',()=>{fallback();redraw()},{once:true});
+      gpu.addEventListener('webglcontextlost',()=>{fallback();redraw()},{once:true});
     }else fallback();
     const cache=new WeakMap();
     function draw(view,strokes,low,grid,moving=false,draft=null,exporting=false){
@@ -182,13 +182,21 @@
         Math.sqrt((exporting?5500000:useGL?(moving?1500000:3900000):(moving?360000:1800000))/area),
         (exporting?3800:3000)/Math.max(view.width,view.height));
       const w=Math.max(1,Math.round(view.width*density)),h=Math.max(1,Math.round(view.height*density));
-      floor(paper,view,strokes,low,grid,density);
+      const background=exporting?canvas():paper;
+      floor(background,view,strokes,low,grid,density);
       render(view,items,w,h);
       if(exporting){
-        const out=canvas();size(out,w,h);const ctx=out.getContext('2d');
+        const ctx=background.getContext('2d');ctx.resetTransform();
+        ctx.globalCompositeOperation='destination-over';
         ctx.fillStyle='#f7f6f1';ctx.fillRect(0,0,w,h);
-        ctx.drawImage(paper,0,0);ctx.drawImage(surface,0,0);
-        return out;
+        ctx.globalCompositeOperation='source-over';
+        ctx.drawImage(useGL?gpu:surface,0,0);
+        return background;
+      }
+      if(useGL){
+        size(surface,w,h);
+        display.globalCompositeOperation='copy';
+        display.drawImage(gpu,0,0);
       }
     }
     return draw;

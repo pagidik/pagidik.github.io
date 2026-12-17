@@ -33,13 +33,13 @@
     const preview=doc.preview&&tool==='draw'&&!spin&&!replay;
     $('keep').hidden=!preview;
     $('keep').textContent='Edit '+name();
-    const small=w<=660;
+    const touch=matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>0&&h<=455);
     const hints={
       draw:preview?'Draw anywhere to start fresh.':
-        doc.strokes.length?(small?'Two fingers to orbit. Pull to bend.':'Shift + drag to orbit. Pull to bend a curve.'):'Try a loop or switch on Repeat.',
+        doc.strokes.length?(touch?'Two fingers to orbit. Pull to bend.':'Shift + drag to orbit. Pull to bend.'):'Try a loop or switch on Repeat.',
       coil:'Draw down either side of the axis. Move outward for wider turns.',
       pull:pickingDepth?'Tap the stroke you want to shape in depth.':'Drag a curve to bend it. Tap to select it.',
-      orbit:small?'Drag to turn. Pinch to zoom.':'Drag to turn. Scroll to zoom. Alt + drag to pan.',
+      orbit:touch?'Drag to turn. Pinch to zoom.':'Drag to turn. Scroll to zoom. Alt + drag to pan.',
       erase:'Tap or sweep across strokes to erase them.'
     };
     const lesson=doc.lesson&&tool==='draw';
