@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://blog-assets.solidworks.com https://datawrapper.dwcdn.net; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <title>Robot markup · Formwork by Kishore Pagidi</title>
+  <meta name="description" content="Draw on a little industrial robot, turn it around and take it apart. A browser version of my tablet sketching experiment.">
+  <link rel="icon" type="image/svg+xml" href="portfolio/arm/cube.svg">
+  <link rel="stylesheet" href="portfolio/arm/sketch.css">
+  <script defer src="portfolio/arm/arm.js"></script>
+  <script defer src="portfolio/arm/sketch.js"></script>
+<script defer src="portfolio/site/project.js"></script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kishore Pagidi">
+  <meta property="og:title" content="Formwork — Draw on a robot in 3D | Kishore Pagidi">
+  <meta property="og:url" content="https://kishorepagidi.com/Markup.html">
+  <meta property="og:description" content="Draw on a little industrial robot, turn it around and take it apart. A browser version of my tablet sketching experiment.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/Markup.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A blue arrow and circle mark a bolt on an exploded robot joint">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://kishorepagidi.com/Markup.html">
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" class="sprite">
+  <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M9.2 9.1a2.9 2.9 0 1 1 4.8 2.1c-1.1.9-2 1-2 2.6M12 17.3v.15"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="m3 16.5 13.3-13.3a1.5 1.5 0 0 1 2.2.1l2.2 2.2a1.5 1.5 0 0 1 .1 2.2L7.5 21 2 22zM14 5.5l4.5 4.5m-15 6 4.5 4.5"/></symbol>
+  <symbol id="turn" viewBox="0 0 24 24"><path d="M8 17c-3.7-.9-6-2.7-6-5s4.4-5 10-5 10 2.3 10 5-2.7 4.5-7.6 5.1m1.5-3.8L12 17.1l3.9 3.6M8.3 3.4 12 7l-3.7 3.7"/></symbol>
+  <symbol id="move" viewBox="0 0 24 24"><path d="M2 12h20M12 2v20M5 9l-3 3 3 3M19 9l3 3-3 3M9 5l3-3 3 3M9 19l3 3 3-3"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="m8 4-6 6 6 6m-6-6h11c6 0 8 4 8 10"/></symbol>
+  <symbol id="erase" viewBox="0 0 24 24"><path d="m4 18-1.6-1.6a1.8 1.8 0 0 1 0-2.5L13.2 3.1a1.8 1.8 0 0 1 2.5 0l5.1 5.1a1.8 1.8 0 0 1 0 2.5L10.5 21H7zM7 9.3l7.6 7.6M10.5 21H22"/></symbol>
+  <symbol id="cup" viewBox="0 0 24 24"><path d="M3 5h13v10a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM16 6h2a4 4 0 0 1 0 8h-2M6.6 12.1l2.2 2.3 4.1-4.5"/></symbol>
+  <symbol id="solid" viewBox="0 0 24 24"><path d="M2.5 6.8 12 1.7l9.5 5.1V17L12 22.3 2.5 17zM12 22V12l9.5-5M2.5 7l9.5 5"/></symbol>
+  <symbol id="drawing" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM7 6v3m5-3v6m5-6v3M6 17h12"/></symbol>
+  <symbol id="exploded" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+  <symbol id="fit" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5.4 5.4L20 6.8"/></symbol>
+</svg>
+<header>
+  <div class="brand-wrap"><a href="index.html#playground" data-home="" id="back-link" aria-label="Back to portfolio"><svg aria-hidden="true"><use href="#back"/></svg><span>Portfolio</span></a>
+    <a class="brand" href="Formwork.html" data-sketchbook title="Return to the 3D sketchbook" aria-label="Return to Formwork"><img width="31" height="32" src="portfolio/arm/cube.svg" alt="">Formwork</a></div>
+  <div class="header-tools">
+    <button id="about" aria-label="About Formwork" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#help"/></svg><span>How it works</span></button>
+    <button id="save" hidden aria-label="Save PNG" title="Save PNG"><svg aria-hidden="true"><use href="#download"/></svg><span>Save PNG</span></button>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <h1>Mark a <br>part<span>.</span></h1>
+    <p>Draw on the arm or the mug. Pull the pieces apart and your ink goes with them.</p>
+  </div>
+  <section class="stage" aria-label="Model viewer">
+    <div class="modes segmented" role="group" aria-label="Model view">
+      <button data-mode="solid" aria-pressed="true"><svg aria-hidden="true"><use href="#solid"/></svg>Solid</button>
+      <button data-mode="drawing" aria-pressed="false"><svg aria-hidden="true"><use href="#drawing"/></svg>Drawing</button>
+      <button data-mode="exploded" aria-pressed="false"><svg aria-hidden="true"><use href="#exploded"/></svg>Exploded</button>
+    </div>
+    <div class="pad">
+      <studio-arm workspace tool="pen" color="#a6ff57" mode="solid" aria-label="Orange robot holding a blue mug. Draw on its surface, turn with the arrow keys, or press Home to reset the view."></studio-arm>
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    </div>
+    <div class="stage-bar">
+      <span class="part-label">KP–01 <span>/</span> <span id="part">11 parts</span></span>
+      <div class="zoom" role="group" aria-label="Camera">
+        <button id="out" aria-label="Zoom out" title="Zoom out"><svg aria-hidden="true"><use href="#minus"/></svg></button>
+        <span id="factor">100%</span>
+        <button id="in" aria-label="Zoom in" title="Zoom in"><svg aria-hidden="true"><use href="#plus"/></svg></button>
+        <button id="reset" aria-label="Reset camera" title="Reset camera (Home)"><svg aria-hidden="true"><use href="#fit"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <section class="tools" aria-label="Drawing tools">
+    <div class="toolbox segmented" role="group" aria-label="Tool">
+      <button data-tool="pen" aria-pressed="true" title="Draw (D)"><svg aria-hidden="true"><use href="#pencil"/></svg>Draw</button>
+      <button data-tool="orbit" aria-pressed="false" title="Rotate (R)"><svg aria-hidden="true"><use href="#turn"/></svg>Rotate</button>
+      <button data-tool="pan" aria-pressed="false" title="Pan (P)"><svg aria-hidden="true"><use href="#move"/></svg>Pan</button>
+    </div>
+    <div class="palette" role="group" aria-label="Ink color">
+      <button data-color="#a6ff57" aria-label="Lime ink" title="Lime" aria-pressed="true"></button>
+      <button data-color="#fffdf7" aria-label="White ink" title="White" aria-pressed="false"></button>
+      <button data-color="#22211e" aria-label="Black ink" title="Black" aria-pressed="false"></button>
+      <button data-color="#ff3779" aria-label="Pink ink" title="Pink" aria-pressed="false"></button>
+      <button data-color="#ffd234" aria-label="Yellow ink" title="Yellow" aria-pressed="false"></button>
+      <button data-color="#875aff" aria-label="Violet ink" title="Violet" aria-pressed="false"></button>
+    </div>
+    <div class="edits">
+      <button id="undo-btn" aria-label="Undo" title="Undo (Ctrl or ⌘ Z)" disabled><svg aria-hidden="true"><use href="#undo"/></svg>Undo</button>
+      <button id="redo-btn" aria-label="Redo" title="Redo (Ctrl or ⌘ Shift Z)" disabled><svg aria-hidden="true" class="reflect"><use href="#undo"/></svg>Redo</button>
+      <button id="clear" aria-label="Clear marks" disabled><svg aria-hidden="true"><use href="#erase"/></svg>Clear</button>
+    </div>
+    <button id="sample"><svg aria-hidden="true"><use href="#cup"/></svg><span>Try a mark on the mug</span></button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<dialog id="help-panel" aria-labelledby="help-heading">
+  <form method="dialog"><button aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+  <img width="39" height="40" src="portfolio/arm/cube.svg" alt="">
+  <h2 id="help-heading">Why draw on a part?</h2>
+  <p>Circle a bolt on a screenshot and the circle stays on the screen. I wanted to turn the assembly over and find that same bolt.</p>
+  <p>This is a browser version of my tablet sketch experiment. Each dot of ink lives on the part you touched. Switch to <strong>Exploded</strong> to see what happens at the seams.</p>
+  <div class="keys">
+    <span>Draw, rotate, pan</span><b>D &nbsp; R &nbsp; P</b>
+    <span>Turn while drawing</span><b>Shift + drag</b>
+    <span>Rotate the model</span><b>Arrow keys</b>
+    <span>Reset the view</span><b>Home</b>
+    <span>Undo</span><b>Ctrl or ⌘ + Z</b>
+  </div>
+  <p class="footnote" id="limits">This sample robot is an original illustration. Your strokes stay in this tab until you reload.</p>
+</dialog>
+</body>
+</html>

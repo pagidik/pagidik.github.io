@@ -5,6 +5,9 @@
  function send(action){window.parent.postMessage('portfolio-'+action,location.origin==='null'?'*':location.origin)}
  document.addEventListener('click',event=>{
    if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+   // Both sketchbook tools share a single history entry in the portfolio.
+   const swap=event.target.closest('a[data-sketchbook]');
+   if(swap){event.preventDefault();location.replace(swap.href);return}
    const jump=event.target.closest('a[href^="#"]');
    if(jump){
      const dest=document.getElementById(jump.hash.slice(1));

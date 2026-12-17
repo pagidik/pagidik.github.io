@@ -220,3 +220,35 @@ dialog p+p{margin-top:10px}
  .tools #sample,.edits button{min-height:39px}
  .tools #status{font-size:12px;line-height:1.25}
 }
+
+/* Compact annotation layout for short landscape windows. */
+@media(orientation:landscape) and (min-width:470px) and (max-height:605px){
+ :root{--head:48px;--margin:12px;--aside:clamp(194px,39vw,260px)}
+ header{padding-inline:var(--margin)}
+ .brand{font-size:20px}
+ .brand img{width:20px;height:auto}
+ .intro h1{font-size:27px;line-height:1.07;margin-bottom:4px}
+ .intro p{font-size:12px;line-height:1.32}
+ main{display:grid;grid-template-columns:var(--aside) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 14px;padding-inline:var(--margin);min-height:0;max-width:1520px}
+ .intro{align-self:center;text-align:left;padding:8px 0 0}
+ .tools{display:block;padding:8px 0 0;align-self:start}
+ .stage{min-height:0;grid-template-rows:auto minmax(0,1fr) auto;height:calc(100svh - var(--head));padding:5px 0;gap:3px}
+ .toolbox button,.modes button,#sample,.segmented button{gap:3px;font-size:11px;min-height:31px;padding-inline:6px}
+ .segmented button svg{width:15px}
+ .modes{max-width:100%}
+ .palette,.edits,.tools .edits{padding:4px 0}
+ .palette button,.zoom button{width:32px;min-height:33px;height:33px}
+ .palette button:before{width:23px;height:23px}
+ .edits button,.tools:has(#sample[hidden]) .edits button{font-size:11px;min-height:33px;gap:4px;padding-inline:4px}
+ #sample{margin:6px auto 0;font-size:11px;min-height:32px}
+ #status,.tools #status{margin:5px 0 0;font-size:11px;min-height:1.5em;text-align:left}
+ .part-label,#factor{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:390px) and (min-width:470px){
+ .intro p,.intro h1 br,.segmented button svg,.edits button svg{display:none}
+ .part-label{font-size:0}
+ .part-label #part{font-size:10px}
+ .intro h1{font-size:21px;letter-spacing:-.05em}
+ .tools{padding-top:3px}
+ .intro{padding-top:4px}
+}
