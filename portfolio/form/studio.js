@@ -72,13 +72,30 @@
     guideText();invalidate();
   }
   function cameraState(){
-    return {yaw,pitch,aim,span:min(w,h)/scale};
+    return {yaw,pitch,aim,span:min(w,h)/scale,aspect:w/h};
+  }
+  function adaptFrame(previousAspect){
+    syncView();
+    if(!doc.strokes.length||previousAspect===w/h)return;
+    // A desktop file may be much wider than a phone. Reframe a complete
+    // drawing only if the new window would crop it. Keep intentional crops.
+    let dx=0,dy=0;
+    for(const s of doc.strokes)for(const line of paths(s))for(const p of line){
+      const [x,y]=view.project(p);
+      dx=max(dx,abs(x-w/2)+scale*p[3]);dy=max(dy,abs(y-h/2)+scale*p[3]);
+    }
+    const half=min(w,h)/2;
+    if(previousAspect&&(dx>half*max(1,previousAspect)||dy>half*max(1,1/previousAspect)))return;
+    if(dx>w/2||dy>h/2){
+      ({aim,scale}=framed(doc.strokes,yaw,pitch,.84));
+      syncView();
+    }
   }
   function restoreCamera(saved){
     const camera=F.readCamera(saved);
     if(!camera)return;
     ({yaw,pitch,aim}=camera);scale=min(w,h)/camera.span;
-    manualView=true;syncView();invalidate();
+    manualView=true;adaptFrame(camera.aspect);invalidate();
   }
   function remember(){
     try{
@@ -151,7 +168,7 @@
     syncView();invalidate();
   }
   function resize(){
-    const rect=stage.getBoundingClientRect(),old=min(w,h);
+    const rect=stage.getBoundingClientRect(),old=min(w,h),aspect=w/h;
     box=rect;
     if(rect.width===w && rect.height===h)return;
     if(drag)cancelGesture();
@@ -159,8 +176,8 @@
     const dpr=min(window.devicePixelRatio||1,2);
     space.width=Math.round(w*dpr);space.height=Math.round(h*dpr);
     guide.setTransform(space.width/w,0,0,space.height/h,0,0);
-    if(!old||doc.preview)fit(true);
-    else {scale*=min(w,h)/old;syncView();invalidate()}
+    if(!old||doc.preview&&!manualView)fit(true);
+    else {stopMotion();scale*=min(w,h)/old;adaptFrame(aspect);invalidate()}
     if(editor)depthView();
     guideText();
   }
@@ -682,7 +699,8 @@
     $('gallery-panel').close();
     const key=b.dataset.sketch;
     load(sheet(studies[key].make(),key));
-    useTool('pull');announce('Pull a curve, or choose Draw to add a new one.');
+    useTool('pull');
+    announce(key==='lotus'?'Drag a petal or replay all eight strokes.':'Pull a curve, or choose Draw to add a new one.');
   });
   $('undo-btn').onclick=()=>travel(past,future);
   $('redo-btn').onclick=()=>travel(future,past);

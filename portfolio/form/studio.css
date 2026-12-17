@@ -115,6 +115,11 @@ dialog p+div,dialog .choices+*,.list+p{margin-top:16px}
 .studies button,.choices button{flex-direction:column;flex:1;gap:7px;font-size:13px;padding:10px 0;background:var(--paper);border:1px solid #d9d9d2;border-radius:13px}
 .studies img{width:100%;height:auto;display:block;pointer-events:none;border-radius:10px;mix-blend-mode:multiply}
 .studies{margin-bottom:16px}
+@media(max-width:428px){
+  .studies{display:grid;grid-template-columns:1fr 1fr}
+  .studies button{flex-direction:row;gap:3px;font-size:12px;padding:6px 3px}
+  .studies img{max-width:48%;min-width:0}
+}
 .list{display:grid;border-top:1px solid var(--line)}
 .list button,.list a{padding:10px 5px;justify-content:flex-start;text-align:left;min-height:52px;gap:12px;font-size:14px;white-space:normal}
 .list button+*,.list a+*{border-top:1px solid var(--line)}

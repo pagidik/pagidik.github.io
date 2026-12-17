@@ -54,8 +54,10 @@
       ![...data.aim,data.pitch,data.yaw,data.span].every(Number.isFinite)||
       data.aim.some(n=>Math.abs(n)>180)||Math.abs(data.pitch)>Math.PI/2||
       Math.abs(data.yaw)>10000||data.span<.1||data.span>480)return null;
-    const {aim,pitch,yaw,span}=data;
-    return {aim,pitch,yaw,span};
+    const {aim,pitch,yaw,span,aspect}=data;
+    const camera={aim,pitch,yaw,span};
+    if(Number.isFinite(aspect)&&aspect>0&&aspect<100)camera.aspect=aspect;
+    return camera;
   }
   function glb(strokes,camera){
     if(!strokes.length||!withinBudget(strokes))throw new Error('Check drawing size');
