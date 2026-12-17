@@ -1,0 +1,41 @@
+.bikeco{--paper:#f7f5ed;--accent:#09644d;--focus:#056345;--ink:#103b30;--muted:#4c5a54;--line:#163c3238;--track:#e3e7dc}
+.bikeco h1{max-width:17ch}
+.plant,.experiment,.plan{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
+.bike{position:relative;isolation:isolate;background:#11382f;border-radius:18px;overflow:hidden}
+.bike img{display:block;width:100%;height:auto}
+.bike figcaption{background:#10342f;color:#f2f9ea;padding:14px 6% 20px;position:relative;gap:4px;font-size:16px}
+.bike figcaption span:first-child{color:#ffca57;font-weight:730}
+.bike .mini{color:#f3f7ed}
+.brief h2,.plan h2{margin-bottom:11px}
+.alerts{margin-top:18px;border-top:1px solid var(--line)}
+.alerts button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;width:100%;font-size:clamp(14px,1.18vw,18px);min-height:49px;border-bottom:1px solid var(--line);padding:11px 8px;border-left:4px solid transparent}
+.alerts button b{font-size:.92em;color:#784017;white-space:nowrap}
+.alerts [aria-pressed=true],.alerts button:hover{border-left-color:#c97603;background:#f6e5b6}
+.source{padding:18px 20px;background:#e7ebe0;border-radius:0 0 10px 10px;font-size:15px;min-height:122px}
+.source .mini{color:#105140;margin-bottom:5px}
+.experiment,.plan{grid-template-columns:42% 50%;gap:8%;border-top:1px solid var(--line);padding-top:clamp(35px,4vw,64px);margin-top:clamp(46px,5vw,83px)}
+.experiment h2+p,.plan h2+p{color:var(--muted);font-size:16px;margin-top:15px}
+.knob{margin-top:24px}
+.knob .jrow{font-size:16px;font-weight:690;gap:6px}
+.knob .mini{font-size:12px;font-weight:500}
+.knob input{display:block;margin:4px 0 2px;width:100%;height:33px}
+.knob output{font:500 16px var(--mono);color:var(--accent)}
+.comparison{color:#fff9eb;border-radius:17px;background:#113e34;padding:clamp(20px,3.3vw,54px);--focus:#ffbe37;font-size:16px}
+.comparison .mini{color:#d2e8e1}
+.comparison button{min-height:38px;color:#ffcc65;font-size:14px;font-weight:680}
+.bar{margin:12px 0 29px}
+.track{border-radius:3px;height:13px;background:#ffffff29;margin:7px 0 14px}
+.track>div{height:100%;border-radius:inherit;transition:width .15s ease}
+#standard-bar{background:#a8e6ce}
+#alt-bar{background:#ffc351;width:50%}
+#diff{color:#fff;font-size:clamp(25px,2.2vw,35px)}
+#meaning{margin:10px 0 16px;color:#daeee7}
+#cost{color:#ffe19b;font-weight:660}
+.plan .seg{margin-top:25px}
+.slip{background:#fffef9;box-shadow:0 15px 45px -21px #102a1b49;padding:clamp(22px,3vw,43px);border-top:5px solid #e9a92a;position:relative}
+.slip .mini{border-bottom:1px dashed var(--line);padding-bottom:15px}
+.slip ol{margin:16px 0 22px;padding-left:20px;font-size:15px;line-height:1.6}
+.slip li{padding:4px 0 4px 3px}
+@media(max-width:960px){.bikeco h1{max-width:none}.plant{grid-template-columns:44% 52%;gap:4%;align-items:start}.bike figcaption{font-size:14px;padding-top:6px}.bike .mini{font-size:11px}.alerts button{font-size:14px}.experiment,.plan{gap:5%;grid-template-columns:45% 50%}}
+@media(max-width:760px){.plant,.experiment,.plan{display:block}.bike,.experiment>div:first-child,.plan>div:first-child{margin-bottom:25px}.bike{max-width:510px;margin-inline:auto}.alerts button{font-size:15px}.alerts button b{font-size:13px}.source{font-size:14px;min-height:133px}.experiment h2+p,.plan h2+p{font-size:15px}.knob .jrow{font-size:15px}.knob .mini{font-size:12px}.track{height:10px}.comparison{font-size:15px}.brief>p.eyebrow{margin-bottom:9px}.bike figcaption{padding:5px 5.5% 13px}.bike .mini{font-size:10px}.plan .seg{margin-top:18px}}
+@media(max-width:370px){.bike .mini{font-size:9px}.bike figcaption{font-size:13px}.alerts button{font-size:14px;padding-inline:5px}.alerts button b{font-size:12px}}

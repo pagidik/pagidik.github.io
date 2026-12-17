@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://blog-assets.solidworks.com https://datawrapper.dwcdn.net; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LiDAR lab · Kishore Pagidi</title>
+  <meta name="description" content="Watch a Northeastern NUANCE drive become a point cloud and compare object predictions with annotated LiDAR scenes.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kishore Pagidi">
+  <meta property="og:title" content="LiDAR lab — Explore a street scan | Kishore Pagidi">
+  <meta property="og:url" content="https://kishorepagidi.com/Roadlab.html">
+  <meta property="og:description" content="Watch a Northeastern NUANCE drive become a point cloud and compare object predictions with annotated LiDAR scenes.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/Roadlab.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LiDAR lab — Explore a street scan | Kishore Pagidi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kishorepagidi.com/Roadlab.html">
+  <link rel="icon" href="portfolio/site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="portfolio/exhibits/rooms.css">
+  <link rel="stylesheet" href="portfolio/exhibits/road.css">
+  <script defer src="portfolio/site/project.js"></script>
+  <script defer src="portfolio/exhibits/road.js"></script>
+</head>
+<body class="road">
+<header class="topbar">
+  <a class="return" href="index.html#road-case" data-home aria-label="Back to portfolio"><span aria-hidden="true">←</span> Portfolio</a>
+  <span class="room-label">LiDAR lab</span>
+  <img src="portfolio/site/mark.svg" width="43" height="25" alt="Kishore Pagidi">
+</header>
+<main>
+<div class="lead"><div><p class="eyebrow">Robotics &nbsp; / &nbsp; Perception</p><h1>Through the laser scanner.</h1></div>
+<div class="seg" role="group" aria-label="LiDAR experiments"><button data-view="map" aria-pressed="true">01 &nbsp; Map a street</button><button data-view="mask" aria-pressed="false">02 &nbsp; Find vehicles</button></div></div>
+<section id="map" aria-label="Mapping with NUANCE">
+ <figure class="monitor">
+   <div class="films">
+     <div><div class="mini"><i></i> Point cloud</div>
+       <video id="scan" muted playsinline preload="metadata" width="600" height="224" poster="portfolio/exhibits/scan.jpg" src="portfolio/exhibits/scan.mp4" aria-label="Recorded point cloud accumulating as the vehicle moves through the city"></video>
+     </div>
+     <div><div class="mini"><i></i> Front camera</div>
+       <video id="road" muted playsinline preload="metadata" width="600" height="504" poster="portfolio/exhibits/road.jpg" src="portfolio/exhibits/road.mp4" aria-label="NUANCE camera footage showing a drive through city streets"></video>
+     </div>
+   </div>
+   <div class="transport">
+     <button id="play" class="btn" type="button"><span aria-hidden="true">▶</span> Play drive</button>
+     <input id="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Playback progress">
+     <output id="progress" for="seek">0%</output>
+     <select id="speed" aria-label="Timelapse speed"><option value=".25">8×</option><option value=".5">16×</option><option value="1" selected>32×</option></select>
+   </div>
+   <figcaption class="small" id="clipnote">Original silent time lapses. The clips have different lengths, so the slider pairs them by progress. Individual frames are approximate.</figcaption>
+ </figure>
+ <div class="caption">
+   <div><p class="eyebrow">Northeastern University &nbsp; / &nbsp; NUANCE</p><h2>What happens when we drive around the block?</h2></div>
+   <div><p>A single scan catches the outlines of parked cars and buildings. I used iterative closest point to line up consecutive scans. Tiny errors accumulate as the car moves, so the same corner can appear twice.</p>
+   <p>Our team compared LeGO-LOAM with a version that uses Scan Context to recognize places. On this drive, revisiting familiar streets gave the mapping system a chance to correct the drift.</p>
+   <div class="row"><a href="legoloam.html" target="_blank" rel="noopener noreferrer">Mapping write-up ↗</a><a href="https://github.com/pagidik/Lidar-Mapping-using-LeGO-LOAM-and-SC-LeGO-LOAM" target="_blank" rel="noopener noreferrer">Source code ↗</a></div></div>
+ </div>
+ <button type="button" class="btn" data-jump="mask">Next &nbsp; / &nbsp; Find vehicles →</button>
+</section>
+<section id="mask" aria-label="Vehicle detection" hidden>
+ <div class="detection">
+   <figure>
+     <div class="viewer" id="swipe" role="group" aria-label="Overhead LiDAR segmentation">
+       <div class="slice" id="prediction"><img alt="" src="images/3dobject/1.jpeg"></div>
+       <div class="slice" id="truth"><img alt="" src="images/3dobject/1.jpeg"></div>
+       <div class="slice" id="input" hidden><img alt="" src="images/3dobject/1.jpeg"></div>
+       <div class="compare-line"><i aria-hidden="true">↔</i></div>
+       <div class="key mini"><span id="left">Labels</span><span id="right">Prediction</span></div>
+       <input type="range" id="wipe" min="0" max="100" value="49" aria-label="Reveal ground truth from the left">
+     </div>
+     <figcaption class="small" id="mask-note">Drag across the scene to compare the hand labels with the model’s predictions.</figcaption>
+   </figure>
+   <div class="explain-mask">
+     <p class="eyebrow">Lyft dataset &nbsp; / &nbsp; U-Net</p><h2>Where did the model miss a car?</h2>
+     <p>In a separate project we divided laser returns into small 3D cells, then projected them onto a grid seen from above. We trained a neural network to find vehicles in that view.</p>
+     <div class="jrow"><span class="mini">Example</span><div class="seg" role="group" aria-label="Scene"><button data-photo="0" aria-pressed="true">Junction</button><button data-photo="1" aria-pressed="false">Traffic</button></div></div>
+     <div class="jrow"><span class="mini">Layer</span><div class="seg" role="group" aria-label="Detection layers"><button data-layer="input" aria-pressed="false">Scan</button><button data-layer="wipe" aria-pressed="true">Compare</button><button data-layer="diff" aria-pressed="false">Difference</button></div></div>
+     <p id="clue" class="hint" aria-live="polite"></p>
+     <div class="row"><a href="3dobject.html" target="_blank" rel="noopener noreferrer">Detection write-up ↗</a><a id="original" href="images/3dobject/1.jpeg" target="_blank" rel="noopener noreferrer">Original panels ↗</a></div>
+   </div>
+ </div>
+ <section class="projection">
+    <div><p class="eyebrow">From overhead to eye level</p><h2>Back on the street.</h2><p>We projected the detections into camera views to see where they land on the road. These are additional examples from the project.</p></div>
+    <figure><img src="images/3dobject/1.png" id="boxes" alt="Vehicle detections framed in orange from two of the vehicle’s cameras" loading="lazy"><figcaption class="row" role="group" aria-label="Projected examples"><button class="tab" aria-pressed="true" data-picture="1">Scene 01</button><button class="tab" aria-pressed="false" data-picture="2">Scene 02</button><button class="tab" aria-pressed="false" data-picture="3">Scene 03</button></figcaption></figure>
+ </section>
+ <button type="button" class="btn light" data-jump="map">← Back to the drive</button>
+</section>
+</main>
+</body>
+</html>

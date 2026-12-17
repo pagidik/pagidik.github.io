@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://blog-assets.solidworks.com https://datawrapper.dwcdn.net; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BikeCo · Kishore Pagidi</title>
+  <meta name="description" content="Follow a bicycle factory shortage back to its sources, compare supplier options and write a shift handoff. A simulated manufacturing assistant.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kishore Pagidi">
+  <meta property="og:title" content="BikeCo — Run a factory shift | Kishore Pagidi">
+  <meta property="og:url" content="https://kishorepagidi.com/BikeCo.html">
+  <meta property="og:description" content="Follow a bicycle factory shortage back to its sources, compare supplier options and write a shift handoff. A simulated manufacturing assistant.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/BikeCo.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BikeCo — Run a factory shift | Kishore Pagidi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kishorepagidi.com/BikeCo.html">
+  <link rel="icon" href="portfolio/site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="portfolio/exhibits/rooms.css">
+  <link rel="stylesheet" href="portfolio/exhibits/bikeco.css">
+  <script defer src="portfolio/site/project.js"></script>
+  <script defer src="portfolio/exhibits/bikeco.js"></script>
+</head>
+<body class="bikeco">
+<header class="topbar">
+  <a class="return" href="index.html#projects" data-home aria-label="Back to portfolio"><span aria-hidden="true">←</span> Portfolio</a>
+  <span class="room-label">BikeCo</span>
+  <img src="portfolio/site/mark.svg" width="43" height="25" alt="Kishore Pagidi">
+</header>
+<main>
+<div class="lead">
+ <div><p class="eyebrow">Manufacturing assistant &nbsp; / &nbsp; Simulated shift</p><h1>Should we pay for faster parts?</h1></div>
+ <p>I built an assistant that pulls factory messages, orders and quality reports into one shift brief. At this fictional bike plant, the “express” supplier might actually be slower.</p>
+</div>
+<div class="plant">
+ <figure class="bike">
+   <img width="1000" height="590" src="portfolio/exhibits/cycle.svg" alt="BikeCo commuter bike with the rear derailleur highlighted beside the back wheel">
+   <figcaption class="jrow"><span>Rear derailleur</span><span class="mini">Line C &nbsp; / &nbsp; Assembly</span></figcaption>
+ </figure>
+ <section class="brief">
+    <p class="eyebrow">Shift brief &nbsp; / &nbsp; 16 Feb 2026</p>
+    <h2>What’s blocking assembly?</h2>
+    <p class="small">Select a finding to trace it back to the source.</p>
+    <div class="alerts" role="group" aria-label="Source records">
+      <button data-item="0" aria-pressed="true"><span>Short on derailleurs</span><b>4 hr to restock</b></button>
+      <button data-item="1" aria-pressed="false"><span>Alternate supplier</span><b>+8% per unit</b></button>
+      <button data-item="2" aria-pressed="false"><span>Cracks near a weld</span><b>14 of 220</b></button>
+      <button data-item="3" aria-pressed="false"><span>Commuter bike order</span><b>1,200 bikes</b></button>
+    </div>
+    <div class="source" aria-live="polite"><p id="origin" class="mini">Factory chat · 06:42</p><p id="record">Final assembly is short on 10-speed rear derailleurs. The estimated time to replenishment is four hours.</p></div>
+ </section>
+</div>
+<section class="experiment">
+ <div>
+   <p class="eyebrow">Purchasing &nbsp; / &nbsp; What if?</p>
+   <h2>How late is late?</h2>
+   <p>Procurement can get 2,000 units in 24 hours for an 8% premium. Move the regular delivery time past 24 hours to see when that offer starts buying time.</p>
+   <div class="knob">
+     <div class="jrow"><label for="eta">Regular delivery</label><output id="time" for="eta">4 hr</output></div>
+     <input id="eta" type="range" min="0" max="48" step="1" value="4">
+     <div class="jrow mini"><span>Now</span><span>48 hr</span></div>
+   </div>
+   <div class="knob">
+     <div class="jrow"><label for="unit">Assumed price per unit</label><output id="price" for="unit">$20</output></div>
+     <input id="unit" type="range" min="10" max="50" value="20" step="1">
+     <div class="jrow mini"><span>$10</span><span>$50</span></div>
+   </div>
+ </div>
+ <div class="comparison">
+   <div class="jrow"><span class="mini">Time to arrival</span><button id="reset">Reset ↻</button></div>
+   <div class="bar">
+     <div class="jrow"><span>Regular</span><b id="regular">4 hr</b></div>
+     <div class="track"><div id="standard-bar"></div></div>
+     <div class="jrow"><span>Alternate</span><b>24 hr</b></div>
+     <div class="track"><div id="alt-bar"></div></div>
+   </div>
+   <div aria-live="polite"><h3 id="diff"></h3><p id="meaning"></p><p id="cost"></p></div>
+ </div>
+</section>
+<section class="plan">
+ <div>
+   <p class="eyebrow">Shift handoff &nbsp; / &nbsp; Your call</p>
+   <h2>Which route would you take?</h2>
+   <p class="small">Choose a supplier for the handoff. The weld inspection stays open either way.</p>
+   <div class="seg" role="group" aria-label="Supplier recommendation"><button type="button" data-supplier="regular" aria-pressed="true">Regular</button><button type="button" data-supplier="alternate" aria-pressed="false">Alternate</button></div>
+ </div>
+ <div class="slip">
+   <p class="mini">BikeCo &nbsp; / &nbsp; Sample handoff</p>
+   <ol id="notes" aria-live="polite"></ol>
+   <button class="btn" id="download" type="button">Save shift brief ↓</button>
+ </div>
+</section>
+<div class="foot"><p class="small">The four source notes summarize simulated records from my prototype. The price is an example. The comparison assumes equal quantities and excludes downtime costs. This demo creates a local text file and places no orders.</p></div>
+</main>
+</body>
+</html>

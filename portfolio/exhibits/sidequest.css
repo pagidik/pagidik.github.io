@@ -1,0 +1,50 @@
+.sidequest{--paper:#fff7e7;--ink:#293c2d;--accent:#94330d;--muted:#555944;--line:#d9ccaa;--focus:#963a09;--shell:min(91vw,1360px)}
+.sidequest h1,.sidequest h2{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-.058em}
+.sidequest h1{font-size:clamp(50px,5.6vw,85px);line-height:.99}
+.sidequest .lead h1{max-width:12ch}
+.sidequest .lead>p{max-width:46ch}
+.sidequest main{padding-top:clamp(30px,3.3vw,53px)}
+.sidequest .lead{margin-bottom:clamp(24px,2.65vw,43px)}
+.village{display:grid;grid-template-columns:60% minmax(0,1fr);gap:5%;align-items:start}
+#island{aspect-ratio:1.5;border-radius:26px;position:relative;isolation:isolate;background:#ffe6bb;overflow:hidden;box-shadow:0 3px 0 #dfcdad}
+#island img,#world{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#world{touch-action:none;cursor:grab}
+#world:active{cursor:grabbing}
+#world:focus-visible{outline-offset:-4px;border-radius:26px}
+.sky{position:absolute;left:3.5%;top:5%;display:flex;padding:4px;border-radius:28px;background:#fff9ecf5;box-shadow:0 5px 18px #30240618}
+.sky button{font-weight:670;display:flex;align-items:center;gap:6px;font-size:14px;padding:6px 14px;min-height:36px;border-radius:23px}
+.sky [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.sky svg{width:17px;height:17px}
+.camera{margin-top:12px;gap:5px 12px;min-height:40px}
+.camera .small{font-size:14px}
+.camera button,.quest button:not(.btn),#clear{min-height:43px;font-size:14px;font-weight:680;text-underline-offset:4px}
+.camera button:hover,.quest button:not(.btn):hover,#clear:hover{color:var(--accent);text-decoration:underline}
+.quest{padding-top:12px;min-width:0}
+.quest .mini{color:#574d39;font-size:13px}
+.build-order{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px;counter-reset:stages}
+.build-order li{font-size:14px;line-height:1.4;font-weight:650;color:#6c6659;counter-increment:stages;border-top:5px solid #e6d9bd;padding-top:10px}
+.build-order li:before{content:counter(stages);margin-right:7px;background:#eee2ca;color:#56492d;display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;font-size:13px}
+.build-order li.done{border-color:#2d7144;color:#24512e}
+.build-order li.done:before{content:"✓";background:#2d7144;color:#fff6e6}
+.build-order li[aria-current]{border-color:#e45e2c;color:#782309}
+.build-order li[aria-current]:before{background:#ffbe6b;color:#672510}
+#quest-text{margin-top:clamp(28px,3.4vw,60px)}
+#mission{font-size:clamp(32px,3.3vw,53px);line-height:1.02;margin:12px 0 14px}
+#challenge{line-height:1.57;font-size:clamp(16px,1.25vw,19px);max-width:36ch;color:var(--muted)}
+.tools{margin-block:12px 19px;gap:4px 25px}
+.tools button:first-child{text-decoration:underline}
+#actions,#history .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.quest .btn{background:#a53913;font-size:16px;min-height:53px;padding:15px 26px;border-radius:14px;border-bottom:4px solid #702002}
+.quest .btn:hover{background:#892f0f}
+.quest .btn:active{transform:translateY(2px);border-bottom-width:2px}
+#history{margin-top:22px}
+#history ol{margin:12px 0 22px;padding-left:21px;font-size:14px;color:#4c5141}
+#history li{padding:4px 0 4px 2px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:8%;margin-top:clamp(36px,4vw,68px);padding-top:clamp(30px,4vw,57px);border-top:1px solid var(--line)}
+.how h2{font-size:clamp(27px,2.48vw,40px)}
+.how p:not(.eyebrow){margin-top:14px;color:var(--muted);font-size:16px;line-height:1.68}
+@media(max-width:1080px){.village{grid-template-columns:54% 1fr;gap:4.5%}.sky button{font-size:13px;padding:5px 11px;min-height:31px}.sky{top:4%;left:3%}.camera .small{font-size:13px}.camera button{font-size:13px}.quest{padding:0}.tools{margin-block:8px 13px}.build-order li{font-size:13px}.quest .btn{font-size:15px;min-height:48px;padding:12px 19px}}
+@media(max-width:960px){.sidequest .lead h1{max-width:unset}.sidequest .lead>p{max-width:60ch}.sidequest h1{font-size:clamp(44px,7.2vw,63px)}.sidequest .lead>p{font-size:15px}.quest .mini{font-size:12px}#challenge{font-size:16px}.tools{gap:2px 14px}.camera{margin-top:9px}.camera .small{max-width:29ch}}
+@media(max-width:805px){.village,.how{display:block}.quest{margin-top:16px}.how section+section{margin-top:30px}.how p:not(.eyebrow){font-size:15px}.build-order{margin-top:8px}#quest-text{margin-top:23px}#challenge{max-width:53ch}.camera .small{max-width:unset}#history .row{gap:6px 20px}#history ol{margin-bottom:16px}.sidequest .lead{margin-bottom:19px}.sidequest .lead>p{margin-top:10px}}
+@media(max-width:560px){.sky{top:10px;left:10px;gap:2px;padding:3px}.sky button{font-size:12px;padding:6px 10px;min-height:32px}.sky svg{display:none}#island{border-radius:17px}#world:focus-visible{border-radius:17px}.camera{margin-top:1px}.camera .small,.camera button{font-size:12px}.sidequest .lead>p{font-size:14px}.quest{margin-top:10px}.build-order li{padding-top:6px;font-size:13px;border-top-width:4px}.build-order li:before{width:19px;height:19px;font-size:11px;margin-right:5px}#mission{margin:8px 0 10px}#quest-text{margin-top:19px}.tools{margin:6px 0 10px}.quest .btn{flex:1}.sidequest main{padding-top:24px}.sidequest .eyebrow{font-size:11px}.quest button:not(.btn){font-size:13px}}
+@media(max-width:385px){.camera .small{max-width:28ch}.sidequest h1{font-size:39px}.tools{justify-content:space-between}.build-order{gap:5px}.quest .mini{font-size:11px}}

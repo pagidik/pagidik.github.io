@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://blog-assets.solidworks.com https://datawrapper.dwcdn.net; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Draftline — Coastal Circuit · Kishore Pagidi</title>
+<meta name="description" content="A one-lap arcade racer by Kishore Pagidi. Slipstream behind eleven rivals to charge your boost on the coastal circuit.">
+<meta name="theme-color" content="#080f1c">
+<link rel="icon" href="portfolio/drive/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="portfolio/drive/race.css">
+<script defer src="portfolio/drive/three.js"></script>
+<script defer src="portfolio/drive/art.js"></script>
+<script defer src="portfolio/drive/race.js"></script>
+<script defer src="portfolio/site/project.js"></script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kishore Pagidi">
+  <meta property="og:title" content="Draftline — Race the coastal circuit | Kishore Pagidi">
+  <meta property="og:url" content="https://kishorepagidi.com/Draftline.html">
+  <meta property="og:description" content="A one-lap arcade racer by Kishore Pagidi. Slipstream behind eleven rivals to charge your boost on the coastal circuit.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/Draftline.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Draftline — Race the coastal circuit | Kishore Pagidi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kishorepagidi.com/Draftline.html">
+</head>
+<body data-state="grid">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+  <symbol id="flash" viewBox="0 0 24 24"><path d="M12 1H20l-5.7 8.7H20L6.8 23l2.6-9H4z" fill="currentColor"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M21 12H4m8-8-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M5 3v18l16-9z" fill="currentColor"/></symbol>
+</defs></svg>
+<main>
+  <div id="stage" role="img" aria-label="A red racing coupe on an elevated road overlooking the city at sunset">
+    <canvas id="road"></canvas><canvas id="cars"></canvas><canvas id="light"></canvas>
+  </div>
+  <section id="hud" aria-label="Live race" hidden>
+    <div class="position"><span class="label">Position</span><div><b id="pos">12</b> <span>/ 12</span></div></div>
+    <div class="lap">
+      <div class="label"><span>Lap 1 / 1</span><span id="timer">0:00.00</span></div>
+      <div class="trackbar"><i id="progress"></i></div>
+    </div>
+    <button id="pause" type="button" title="Pause (P)" aria-label="Pause race"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zm9 0h5v18h-5z" fill="currentColor"/></svg></button>
+    <canvas id="map" width="356" height="192" aria-label="Position on circuit"></canvas>
+    <span id="hint" role="status" aria-live="polite"></span>
+    <div class="speed"><b id="velocity">0</b><span class="label">km/h</span></div>
+    <div id="gauge">
+      <div class="label"><span><svg aria-hidden="true"><use href="#flash"/></svg>Boost</span><span id="fuel">65%</span></div>
+      <div class="trackbar"><i id="charge"></i></div>
+    </div>
+    <div class="controls">
+      <button type="button" data-action="left" aria-label="Steer left"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      <button type="button" data-action="right" aria-label="Steer right"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+      <button type="button" data-action="brake" aria-label="Brake">Brake</button>
+      <button type="button" data-action="boost" aria-label="Boost"><svg aria-hidden="true"><use href="#flash"/></svg>Boost</button>
+    </div>
+    <div id="keyboard" class="label"><span>← → Steer</span><span>↓ Brake</span><span>Space Boost</span><span>P Pause</span></div>
+  </section>
+  <section id="panel" aria-labelledby="title">
+    <picture id="poster">
+      <source media="(min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) and (min-width: 550px)" srcset="portfolio/drive/tablet.webp">
+      <source media="(max-aspect-ratio: 4/5)" srcset="portfolio/drive/portrait.webp">
+      <source media="(max-aspect-ratio: 69/50)" srcset="portfolio/drive/square.webp">
+      <img width="2560" height="1440" src="portfolio/drive/wide.webp" alt="" fetchpriority="high">
+    </picture>
+    <div class="mast"><a id="home" href="index.html#after-hours" data-home=""><svg aria-hidden="true"><use href="#arrow"/></svg>Portfolio</a>
+      <div class="label">Kishore Pagidi <i></i></div>
+    </div>
+    <div class="grid-copy">
+      <p class="label" id="eyebrow">Coastal circuit &nbsp; / &nbsp; 1.32 km</p>
+      <h1 id="title">Draftline</h1>
+      <p id="brief">One lap. Eleven rivals. Get behind a car to charge your boost, then pull out and pass.</p>
+      <div class="buttons">
+        <button class="launch" type="button" id="start"><svg aria-hidden="true"><use href="#go"/></svg><span>Start race</span></button>
+        <button id="restart" type="button" hidden>Restart</button>
+        <span id="auto" class="label">Auto throttle</span>
+      </div>
+      <div class="keyrow">
+        <span><kbd>←</kbd><kbd>→</kbd> Steer</span>
+        <span><kbd>↓</kbd> Brake</span>
+        <span><kbd>Space</kbd> Boost</span>
+        <span><kbd>P</kbd> Pause</span>
+      </div>
+      <p class="touch-help">Hold the arrows or drag to steer.</p>
+      <p id="best" class="label" hidden></p>
+      <noscript><p>Enable JavaScript to play this local race.</p></noscript>
+    </div>
+  </section>
+  <span class="sr" id="status" role="status" aria-live="polite"></span>
+</main>
+</body></html>

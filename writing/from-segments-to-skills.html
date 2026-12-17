@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-theme="journal">
+<head>
+<meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://blog-assets.solidworks.com https://datawrapper.dwcdn.net; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From Segments to Skills: Teaching Robots to Manipulate Objects They&#x27;ve Never Seen · Kishore Pagidi</title>
+<meta name="description" content="How our robot learned to repeat a manipulation task with a new object after one demonstration. Explore the trial results.">
+<link rel="icon" type="image/svg+xml" href="../portfolio/site/mark.svg">
+<script src="../portfolio/writing/reader.js"></script>
+<link rel="stylesheet" href="../portfolio/writing/reader.css">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kishore Pagidi">
+  <meta property="og:title" content="From Segments to Skills: Teaching Robots to Manipulate Objects They&#x27;ve Never Seen · Kishore Pagidi">
+  <meta property="og:url" content="https://kishorepagidi.com/writing/from-segments-to-skills.html">
+  <meta property="og:description" content="How our robot learned to repeat a manipulation task with a new object after one demonstration. Explore the trial results.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/Writing.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Writing by Kishore Pagidi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kishorepagidi.com/writing/from-segments-to-skills.html">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <div class="wrap">
+ <a class="brand" href="../index.html"><span aria-hidden="true" id="mark"></span><span>Kishore Pagidi</span></a>
+ <a class="return" href="index.html">All articles <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+ </div>
+ <div class="track" aria-hidden="true"><span id="progress"></span></div>
+</header>
+<main class="wrap" id="main">
+  <article>
+    <div class="lead">
+     <div class="meta"><span class="kicker">Medium</span><time datetime="2025-04-11">April 11, 2025</time></div>
+     <h1>From Segments to Skills: Teaching Robots to Manipulate Objects They&#x27;ve Never Seen</h1>
+     <div class="byline"><span>By Kishore Pagidi</span><a href="https://medium.com/@kishorereddy097/from-segments-to-skills-teaching-robots-to-manipulate-objects-theyve-never-seen-6cac05ba5d59" target="_blank" rel="noopener noreferrer" aria-description="Opens in a new tab">Read the original <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="columns">
+     <nav class="contents" aria-label="In this article"><p class="kicker">In this article</p><ol><li><a href="#section-1">The Real-World Problem</a></li><li><a href="#section-2">Interaction Warping Pipeline</a></li><li><a href="#section-3">Segmentation and 3D Perception Contribution</a></li><li><a href="#section-4">Experimental Results</a></li><li><a href="#section-5">Known Constraints</a></li><li><a href="#section-6">Where This Goes Next</a></li></ol></nav>
+     <div class="story"><blockquote>
+<p>What if a robot could watch one demonstration, then repeat the task with different objects, new poses, and cluttered scenes without retraining?</p>
+</blockquote>
+<p>This article presents Interaction Warping, a one-shot imitation learning method for robotic manipulation. The objective is to transfer behavior such as grasping and placement from a single demonstration to novel objects.</p>
+<h2 id="section-1">The Real-World Problem</h2>
+<p>Manipulation generalization is difficult because objects vary in shape, orientation, and visibility. In real environments, clean CAD models are often unavailable, and collecting large object-specific datasets is expensive.</p>
+<p>To succeed, a robot needs to reason in full 3D space and infer usable structure from imperfect sensory input.</p>
+<h2 id="section-2">Interaction Warping Pipeline</h2>
+<ol>
+<li>Train a compact generative model over object point clouds.</li>
+<li>Segment a novel object from RGB-D input at test time.</li>
+<li>Warp the object into a canonical shape representation.</li>
+<li>Transfer interaction points from the demonstration to the new object.</li>
+</ol>
+<p>This enables transfer of skills like hanging a mug, placing a bowl, or positioning a bottle even when the exact object has never been seen before.</p>
+<h2 id="section-3">Segmentation and 3D Perception Contribution</h2>
+<p>A major part of this work was integrating open-vocabulary segmentation and detection models to create per-object point clouds directly from RGB-D images.</p>
+<ul>
+<li>Detect target objects in cluttered scenes.</li>
+<li>Convert masks plus depth into usable point clouds.</li>
+<li>Feed those clouds into shape warping without manual labels or CAD assets.</li>
+</ul>
+<p>The result was a pipeline that moves closer to real-world robot perception instead of relying on tightly controlled lab assumptions.</p>
+<h2 id="section-4">Experimental Results</h2>
+<p>Across multiple physical tasks, Interaction Warping outperformed strong baselines while using only one demonstration per task. This confirms that structure-aware transfer can work beyond toy settings.</p>
+<figure class="result">
+  <h3>Can the robot finish the task?</h3>
+  <div class="control-row">
+    <label>Object pair<select id="task">
+      <option value="0">Mug on a rack</option><option value="1">Bowl on a mug</option><option value="2">Bottle in a bin</option><option value="3">Three-task mean</option>
+    </select></label>
+    <label>Measure<select id="metric"><option value="1">Pick and place</option><option value="0">Pick only</option></select></label>
+  </div>
+  <div class="bars" role="group" aria-label="Real-world success rates" aria-live="polite">
+    <div><span>Interaction Warping</span><b>92.0%</b><i aria-hidden="true" style="--score:92%"></i></div>
+    <div><span>R-NDF</span><b>12.0%</b><i aria-hidden="true" style="--score:12%"></i></div>
+    <div><span>NDF</span><b>26.7%</b><i aria-hidden="true" style="--score:26.7%"></i></div>
+  </div>
+  <figcaption>Physical robot trials after one demonstration per task. NDF used a fixed target. The other methods allowed the target to move between trials. <a href="https://proceedings.mlr.press/v229/biza23a.html" target="_blank" rel="noopener noreferrer">Biza et al., CoRL 2023, Table 2 ↗</a></figcaption>
+</figure>
+<h2 id="section-5">Known Constraints</h2>
+<ul>
+<li>Segmentation errors can still degrade manipulation reliability.</li>
+<li>2D-to-3D mapping is sensitive to occlusion and depth noise.</li>
+<li>Optimization-heavy inference remains slower than production targets.</li>
+</ul>
+<h2 id="section-6">Where This Goes Next</h2>
+<p>Future improvements include learned encoders for faster inference, active vision for better perception under occlusion, and multi-object reasoning for richer planning.</p>
+<p>The broader direction is clear: combining strong visual foundation models with geometry-aware learning can make robot skills more adaptable with less data and less manual setup.</p></div>
+    </div>
+  </article>
+  <div class="next"><span class="kicker">Read next</span><a href="when-the-model-knows-the-codebase.html">When the Model Knows the Codebase<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+</main><footer class="wrap">
+ <a href="../index.html#writing"><span class="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></span> Back to portfolio</a>
+ <a href="#top">Top <span class="up"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></span></a>
+</footer>
+</body>
+</html>

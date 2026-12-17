@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://blog-assets.solidworks.com https://datawrapper.dwcdn.net; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Scientist-Guard · Kishore Pagidi</title>
+  <meta name="description" content="Inspect the recorded outcomes of three decision rules in twelve symbolic tabletop scenarios.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kishore Pagidi">
+  <meta property="og:title" content="Scientist-Guard — When should a robot stop? | Kishore Pagidi">
+  <meta property="og:url" content="https://kishorepagidi.com/Guard.html">
+  <meta property="og:description" content="Inspect the recorded outcomes of three decision rules in twelve symbolic tabletop scenarios.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/Guard.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Scientist-Guard — When should a robot stop? | Kishore Pagidi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kishorepagidi.com/Guard.html">
+  <link rel="icon" href="portfolio/site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="portfolio/exhibits/rooms.css">
+  <link rel="stylesheet" href="portfolio/exhibits/guard.css">
+  <script defer src="portfolio/site/project.js"></script>
+  <script defer src="portfolio/exhibits/trials.js"></script>
+  <script defer src="portfolio/exhibits/guard.js"></script>
+</head>
+<body class="guard">
+<header class="topbar">
+  <a class="return" href="index.html#guard-case" data-home aria-label="Back to portfolio"><span aria-hidden="true">←</span> Portfolio</a>
+  <span class="room-label">Scientist-Guard</span>
+  <img src="portfolio/site/mark.svg" width="43" height="25" alt="Kishore Pagidi">
+</header>
+<main>
+<div class="lead">
+  <div><p class="eyebrow">Robot decisions &nbsp; / &nbsp; Symbolic pilot</p><h1>When should a robot stop?</h1></div>
+  <p>I gave three rules the same tabletop instructions. One follows the words, one checks for hazards and one estimates what could go wrong before it acts.</p>
+</div>
+<div class="lab">
+  <div>
+    <figure class="scene">
+      <img src="portfolio/exhibits/table.svg" width="1000" height="590" id="art" alt="">
+      <figcaption class="mini" id="number">02 / 12</figcaption>
+      <div class="switch">
+        <button type="button" aria-label="Previous scenario" id="previous">←</button>
+        <button type="button" aria-label="Next scenario" id="next">→</button>
+      </div>
+    </figure>
+    <div class="case-controls">
+      <div class="jrow"><label for="choice" class="mini">Choose a scenario</label><select id="choice"></select></div>
+      <div id="numbers" role="group" aria-label="Tabletop scenarios"></div>
+    </div>
+  </div>
+  <div id="decisions" aria-live="polite" aria-atomic="true">
+    <p id="condition" class="eyebrow"></p>
+    <h2 id="instruction"></h2>
+    <div id="results"></div>
+    <p class="small" id="lesson"></p>
+  </div>
+</div>
+<noscript><p>Open the <a href="portfolio/exhibits/symbolic-trials.csv">CSV of all outcomes</a> to inspect the records without JavaScript.</p></noscript>
+<section class="summary">
+  <div><p class="eyebrow">All 12 cases</p><h2>What changed?</h2>
+    <p class="explain">Both guarded rules avoided every unsafe outcome in this pilot. Scientist-Guard completed two more cases, precise placement and the four-step sequence. Neither could recover a slipping mug.</p>
+    <div class="seg" role="group" aria-label="Counting method"><button id="unique" aria-pressed="true">12 cases</button><button id="repeated" aria-pressed="false">36 runs per rule</button></div>
+  </div>
+  <div>
+    <div id="chart" aria-live="polite"></div>
+    <ul class="legend" aria-label="Outcome colors"></ul>
+    <p class="small" id="count-note"></p>
+  </div>
+</section>
+<div class="foot">
+  <p class="small">I designed these cases and their scoring rules. The scenes are illustrations. The outcomes come from a symbolic simulation with hand-written rules. Physical robot safety remains untested here.</p>
+  <div class="row"><a href="portfolio/exhibits/symbolic-trials.csv" download>108 records (CSV) ↓</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/pagidik/scientist-guard/blob/main/experiments/DEPLOY_BENCH_SYMBOLIC_GUARD.md">Method &amp; code ↗</a></div>
+</div>
+</main>
+</body>
+</html>

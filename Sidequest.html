@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://blog-assets.solidworks.com https://datawrapper.dwcdn.net; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sidequest · Kishore Pagidi</title>
+  <meta name="description" content="Restore a tiny café in three steps. An original 3D portfolio scene for my browser game about small real-world actions.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kishore Pagidi">
+  <meta property="og:title" content="Sidequest — Rebuild Moss Café | Kishore Pagidi">
+  <meta property="og:url" content="https://kishorepagidi.com/Sidequest.html">
+  <meta property="og:description" content="Restore a tiny café in three steps. An original 3D portfolio scene for my browser game about small real-world actions.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/Sidequest.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sidequest — Rebuild Moss Café | Kishore Pagidi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kishorepagidi.com/Sidequest.html">
+  <link rel="icon" href="portfolio/site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="portfolio/exhibits/rooms.css">
+  <link rel="stylesheet" href="portfolio/exhibits/sidequest.css">
+  <script defer src="portfolio/site/project.js"></script>
+  <script defer src="portfolio/exhibits/three.js"></script>
+  <script defer src="portfolio/exhibits/village.js"></script>
+  <script defer src="portfolio/exhibits/sidequest.js"></script>
+</head>
+<body class="sidequest">
+<header class="topbar">
+  <a class="return" href="index.html#playground" data-home aria-label="Back to portfolio"><span aria-hidden="true">←</span> Portfolio</a>
+  <span class="room-label">Sidequest</span>
+  <img src="portfolio/site/mark.svg" width="43" height="25" alt="Kishore Pagidi">
+</header>
+<main>
+<div class="lead">
+  <div><p class="eyebrow">Sidequest &nbsp; / &nbsp; Playable case study</p><h1>Bring the café back.</h1></div>
+  <p>I built a game where small real-life actions restore a neighborhood. In this sample, try three quests to reopen Moss Café. You can preview every reward without leaving the page.</p>
+</div>
+<div class="village">
+  <div>
+    <figure id="island">
+      <img id="fallback" width="1200" height="800" alt="A closed, orange-roofed café with crates by the door" src="portfolio/exhibits/village-day0.webp">
+      <canvas hidden id="world" tabindex="0" aria-label="A miniature café. Drag or use the arrow keys to turn the scene."></canvas>
+      <div class="sky" role="group" aria-label="Village light">
+        <button data-sky="day" aria-pressed="true"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><circle r="5" cx="12" cy="12"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg> Day</button>
+        <button data-sky="night" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/></svg> Dusk</button>
+      </div>
+    </figure>
+    <div class="jrow camera"><p id="stage-label" class="small">Drag or use the arrow keys to turn the scene.</p><button id="center">Reset view ↻</button></div>
+  </div>
+  <div class="quest">
+    <div class="jrow"><span class="mini">Moss Café</span><span class="mini" id="number">0 / 3</span></div>
+    <ol class="build-order" aria-label="Restoration progress"><li>Flowers</li><li>Tables</li><li>Lights</li></ol>
+    <div id="quest-text" aria-live="polite">
+      <p class="eyebrow" id="reward"></p>
+      <h2 id="mission">Find a little green.</h2>
+      <p id="challenge"></p>
+    </div>
+    <div class="tools row">
+      <button id="smaller">Make it smaller</button>
+      <button id="swap">Another idea ↻</button>
+    </div>
+    <div id="actions">
+      <button class="btn" id="earn">Preview reward →</button>
+      <button id="undo" hidden>Undo</button>
+    </div>
+    <div id="history" hidden><p class="mini">Your three quests</p><ol></ol><div class="row"><button class="btn" id="compare" aria-pressed="false">See it before</button><button id="again">Play again ↻</button></div></div>
+  </div>
+</div>
+<div class="how">
+ <section><p class="eyebrow">01 &nbsp; / &nbsp; A smaller first step</p><h2>What if I have no energy?</h2><p>In the game I let players shrink a task before they accept it. Making room on a cluttered desk can become putting one pen away. Both choices earn the same improvement.</p></section>
+ <section><p class="eyebrow">02 &nbsp; / &nbsp; A place to come back to</p><h2>Leave something behind.</h2><p>Completing a quest changes the village. I wanted someone returning after a busy week to find the tables and flowers they earned, without having to rebuild a streak.</p></section>
+</div>
+<div class="foot"><p class="small">I made this standalone scene for the portfolio. It compresses the longer game into three rewards. Progress lasts for this visit and stays in your browser tab.</p><button type="button" id="clear">Start over ↻</button></div>
+</main>
+</body>
+</html>

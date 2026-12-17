@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://blog-assets.solidworks.com https://datawrapper.dwcdn.net; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CAD verifier · Kishore Pagidi</title>
+  <meta name="description" content="See why a 3D part can pass a top-view comparison and still leave a screw sticking out. Inspect and download three original STEP models.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kishore Pagidi">
+  <meta property="og:title" content="Three plates. One flush fit. | Kishore Pagidi">
+  <meta property="og:url" content="https://kishorepagidi.com/Check-fit.html">
+  <meta property="og:description" content="See why a 3D part can pass a top-view comparison and still leave a screw sticking out. Inspect and download three original STEP models.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/Check-fit.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Three plates. One flush fit. | Kishore Pagidi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kishorepagidi.com/Check-fit.html">
+  <link rel="icon" href="portfolio/site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="portfolio/exhibits/rooms.css">
+  <link rel="stylesheet" href="portfolio/exhibits/fit.css">
+  <script defer src="portfolio/site/project.js"></script>
+  <script defer src="portfolio/exhibits/three.js"></script>
+  <script defer src="portfolio/exhibits/parts.js"></script>
+  <script defer src="portfolio/exhibits/fit-model.js"></script>
+  <script defer src="portfolio/exhibits/fit.js"></script>
+</head>
+<body class="fit">
+<header class="topbar">
+  <a class="return" href="index.html#projects" data-home aria-label="Back to portfolio"><span aria-hidden="true">←</span> Portfolio</a>
+  <span class="room-label">CAD verifier</span>
+  <img src="portfolio/site/mark.svg" width="43" height="25" alt="Kishore Pagidi">
+</header>
+<main>
+<div class="lead">
+  <div><p class="eyebrow">CAD verification &nbsp; / &nbsp; KP–01</p><h1>Three plates. One flush fit.</h1></div>
+  <p>A top view can hide a bad fit. I built three sample parts with identical outlines. Find the one that seats a screw head level with the surface.</p>
+</div>
+<div class="bench">
+  <div>
+    <div class="board">
+      <div role="group" class="seg" aria-label="View the part"><button data-view="solid" aria-pressed="true">3D part</button><button data-view="plan" aria-pressed="false">Top view</button><button data-view="cut" aria-pressed="false">Section</button></div>
+      <div id="model" class="drawing">
+        <img src="portfolio/exhibits/fit-A.webp" alt="Mounting plate with four stepped holes and an open center bore" width="1000" height="680" id="still">
+        <canvas id="spin" hidden aria-label="Drag to turn the plate or use the arrow keys" tabindex="0"></canvas>
+      </div>
+      <div id="plan" class="drawing" hidden>
+        <svg viewBox="0 0 640 400" role="img" aria-label="Top view of the plate, 120 by 86 mm. Four 15 mm counterbores around 9 mm through holes.">
+          <defs><g id="hole"><circle r="29" fill="#b6c5d3"/><circle r="17.4" fill="#f0f4f7"/><path stroke-width="1" d="M-39 0H39M0-39V39"/></g></defs>
+          <g fill="none" stroke="#233e5c" stroke-width="2">
+            <rect x="88" y="33.733" width="464" height="332.534" rx="27.067" fill="#dae2ea"/>
+            <circle cx="320" cy="200" r="61.867" fill="#f0f4f7"/>
+            <use href="#hole" x="146" y="91.733"/><use href="#hole" x="494" y="91.733"/><use href="#hole" x="146" y="308.267"/><use href="#hole" x="494" y="308.267"/>
+            <path d="M70 200H570M320 16V384" stroke-dasharray="25 5 2 5" stroke-width="1.3"/>
+          </g>
+          <circle cx="494" cy="91.733" r="39" stroke="#b63700" stroke-width="3" fill="none"/>
+          <path d="M440 91.733H581M455 91.733V60M571 91.733V60" stroke="#b63700" stroke-width="2.1" fill="none" stroke-dasharray="9 4"/>
+          <g font-size="22" font-family="monospace" fill="#b63700" text-anchor="middle"><text x="455" y="50">A</text><text x="571" y="50">A</text></g>
+        </svg>
+      </div>
+      <div id="cut" class="drawing" hidden>
+       <svg viewBox="0 0 640 400" id="cross" role="img" aria-label="Cross section through the screw and the hole">
+         <defs>
+           <pattern id="hatch" width="15" height="15" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="15" height="15" fill="#ccd7e2"/><path d="M0 0V15" stroke="#668199" stroke-width="2"/></pattern>
+           <pattern id="thread" width="10" height="12" patternTransform="rotate(-6)" patternUnits="userSpaceOnUse"><rect width="10" height="12" fill="#e35a1d"/><path d="M0 0H10" stroke="#8f2c05" stroke-width="3"/></pattern>
+           <linearGradient id="cap"><stop stop-color="#ee5113"/><stop offset=".2" stop-color="#ff8840"/><stop offset=".55" stop-color="#fa6423"/><stop offset="1" stop-color="#ce4000"/></linearGradient>
+         </defs>
+         <path id="wall" fill="url(#hatch)" stroke="#1c3850" stroke-width="2.5" stroke-linejoin="round"/>
+         <g id="screw" stroke="#802900" stroke-width="2">
+           <rect x="-60" width="120" y="0" height="166" fill="url(#thread)"/>
+           <path id="bolt" fill="url(#cap)"/>
+         </g>
+         <path d="M28 118H612" stroke-dasharray="11 7" stroke="#25374a" stroke-width="2"/>
+         <path d="M300 18V374" stroke-dasharray="21 6 3 6" stroke="#362e28" stroke-width="1.2"/>
+         <path id="indicator" stroke="#243e5a" stroke-width="2.5" fill="none"/>
+         <g font-family="monospace" font-size="21" fill="#1c3850" text-anchor="middle"><text x="109" y="99">Surface</text><text id="measure" x="539" y="91"></text><text x="300" y="396">Ø15 / Ø9 mm</text></g>
+       </svg>
+      </div>
+      <div class="readout jrow"><span class="mini" id="rev">PART A</span><button id="reset">Reset view ↻</button><span id="cut-id" class="mini" hidden></span></div>
+    </div>
+    <div class="under jrow">
+      <span class="small" id="guide">Drag to rotate the STEP model.</span>
+      <a href="portfolio/exhibits/KP-01-A.step" id="stepfile" download>Part A · STEP ↓</a>
+    </div>
+  </div>
+  <div class="config">
+    <p class="eyebrow">Choose a part</p>
+    <div class="parts" role="group" aria-label="Sample mounting plates">
+      <button data-part="A" aria-pressed="true">A</button>
+      <button data-part="B" aria-pressed="false">B</button>
+      <button data-part="C" aria-pressed="false">C</button>
+    </div>
+    <div class="criteria">
+     <div class="jrow"><label for="height">Screw head height</label><output id="size" for="height">3.0 mm</output></div>
+     <input type="range" min="20" max="50" value="30" step="1" id="height">
+     <div class="jrow mini"><span>2 mm</span><span>5 mm</span></div>
+    </div>
+    <div class="diagnosis">
+      <div class="jrow"><span>Top outline</span><b>Matches</b></div>
+      <div class="jrow"><span>Recess depth</span><b id="depth">Hidden</b></div>
+    </div>
+    <div id="inspection" aria-live="polite"><h2 id="headline">Can you tell?</h2><p id="conclusion">The screw must sit within 0.1 mm of the surface. Inspect a section through the hole to see where the head rests.</p></div>
+    <button class="btn" type="button" id="reveal">Cut through the hole →</button>
+  </div>
+</div>
+<section class="theory" id="comparison">
+  <div><p class="eyebrow">The verification problem</p><h2>What does the checker see?</h2>
+    <p>A checker that compares circles and outlines accepts all three candidates. The recess that holds the screw head is called a counterbore. Its depth is what decides this particular fit.</p>
+  </div>
+  <div>
+    <table>
+      <caption class="sr">Part comparison for the selected screw height</caption>
+      <thead><tr><th>STEP</th><th>Top view</th><th>Depth</th><th>Head position</th></tr></thead>
+      <tbody id="matrix"></tbody>
+    </table>
+    <p class="small" id="match-count" aria-live="polite">Cut a section to reveal the measurements for all three samples.</p>
+  </div>
+</section>
+<div class="foot"><p class="small">I made these models for this example. The viewer uses geometry read back from each STEP file. The screw is illustrative. This check covers only head height and recess depth.</p><button class="btn light" id="restart">Start again ↻</button></div>
+</main>
+</body>
+</html>

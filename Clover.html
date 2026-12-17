@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://blog-assets.solidworks.com https://datawrapper.dwcdn.net; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Clover Pocket · Kishore Pagidi</title>
+  <meta name="description" content="Try a handoff between a plant owner and a sitter. Review the log before changing a care schedule in a fictional sample garden.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kishore Pagidi">
+  <meta property="og:title" content="Clover Pocket — One garden, two people | Kishore Pagidi">
+  <meta property="og:url" content="https://kishorepagidi.com/Clover.html">
+  <meta property="og:description" content="Try a handoff between a plant owner and a sitter. Review the log before changing a care schedule in a fictional sample garden.">
+  <meta property="og:image" content="https://kishorepagidi.com/portfolio/sharing/Clover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Clover Pocket — One garden, two people | Kishore Pagidi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://kishorepagidi.com/Clover.html">
+  <link rel="icon" href="portfolio/site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="portfolio/exhibits/rooms.css">
+  <link rel="stylesheet" href="portfolio/exhibits/clover.css">
+  <script defer src="portfolio/site/project.js"></script>
+  <script defer src="portfolio/exhibits/clover.js"></script>
+</head>
+<body class="clover">
+<header class="topbar">
+  <a class="return" href="index.html#playground" data-home aria-label="Back to portfolio"><span aria-hidden="true">←</span> Portfolio</a>
+  <span class="room-label">Clover Pocket</span>
+  <img src="portfolio/site/mark.svg" width="43" height="25" alt="Kishore Pagidi">
+</header>
+<main>
+<div class="lead">
+  <div><p class="eyebrow">Clover Pocket &nbsp; / &nbsp; A sample garden</p><h1>One garden, <i>two people.</i></h1></div>
+  <p>I built a plant journal with a handoff for trips. Try both sides of a visit, from choosing pots for a friend to catching a duplicate watering before it changes the schedule.</p>
+</div>
+<div class="garden">
+ <figure class="album">
+    <div class="photo">
+      <img id="photo" width="941" height="941" alt="Two people handing over a small pothos in a terracotta pot" src="portfolio/exhibits/hands3.jpg">
+      <span id="stamp" class="mini">The visit</span>
+    </div>
+    <figcaption><div class="jrow"><h2 id="memory">A cutting for a friend.</h2>
+      <div class="row"><button type="button" id="back-photo" aria-label="Previous picture">←</button><button type="button" id="next-photo" aria-label="Next picture">→</button></div></div>
+    <p class="small" id="caption">Follow the cutting from a jar of water to a plant in a new home.</p></figcaption>
+ </figure>
+ <aside id="visit-card" hidden>
+   <svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><path d="M89 94Q90 40 145 28M88 95Q86 59 32 38" stroke="#f5dc83" stroke-width="4"/><path d="M88 70Q85 6 15 25Q25 95 88 70M86 65Q73 4 163 15Q156 72 86 65" fill="#c8d98b"/><path d="M90 80Q69 49 34 34M86 74Q120 40 142 28" stroke="#21452e" stroke-width="3"/><path d="M53 81H124L116 138H61Z" fill="#df7741"/><rect x="48" y="79" width="82" height="15" rx="5" fill="#ffab76"/><path d="M88 123Q65 109 84 107L88 111Q97 102 99 112Q99 117 88 123" fill="#f8e6c1"/></svg>
+   <h2>A friend’s visit.</h2><p>Match the numbers on the pots. Mark each one with what you saw or did.</p>
+ </aside>
+ <section class="notebook" aria-label="Practice a plant handoff">
+    <div class="stages" aria-hidden="true"><span>01 &nbsp; Owner</span><span>02 &nbsp; Sitter</span><span>03 &nbsp; Review</span></div>
+    <h2 id="prompt" tabindex="-1">Which pots need a visit?</h2>
+    <p id="instruction" class="small"></p>
+    <div id="pots"></div>
+    <p class="note" role="status" id="note"></p>
+    <div class="row actions">
+      <button class="btn" id="go">Hand over 2 pots →</button>
+      <button class="back" id="back-step" hidden>Back</button>
+    </div>
+    <noscript>Enable JavaScript to try the handoff using the sample plants.</noscript>
+ </section>
+</div>
+<section class="details">
+ <div><p class="eyebrow">A design decision</p><h2>The sitter gets a short list.</h2><p>A plant journal can contain photos, room names and months of personal notes. My handoff gives each selected pot a number and asks the sitter for one observation. The owner reviews the returned log before it changes anything.</p></div>
+ <div><p class="eyebrow">The care queue</p><h2>When to check again.</h2><p>In this example a wet pot returns in three days, a damp one in two. A dry pot stays on today’s list. Logging water uses the interval set for that pot. The dates are reminders to check the soil.</p></div>
+</section>
+<div class="foot"><p class="small">This practice visit uses fictional entries and AI-illustrated plants from the Clover sample garden. The garden resets when you close the demo.</p><button id="clear" class="back">Reset sample ↻</button></div>
+</main>
+</body>
+</html>

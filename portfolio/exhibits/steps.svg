@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" width="1000" height="590">
+<defs>
+<pattern id="grid" width="58" height="58" patternTransform="matrix(1 .43 -1 .43 490 295)" patternUnits="userSpaceOnUse"><path d="M0 0H58V58H0Z" stroke="#756440" fill="none" opacity=".29"/></pattern>
+<linearGradient id="wood" x2=".74" y2="1"><stop stop-color="#fff5d7"/><stop offset=".54" stop-color="#f4e5c6"/><stop offset="1" stop-color="#d8c9ae"/></linearGradient>
+<linearGradient id="enamel"><stop stop-color="#1644bf"/><stop offset=".12" stop-color="#4177f8"/><stop offset=".35" stop-color="#2053f0"/><stop offset=".65" stop-color="#1234be"/><stop offset="1" stop-color="#0b2169"/></linearGradient>
+<linearGradient id="rim" x2="1" y2=".4"><stop stop-color="#112577"/><stop offset=".55" stop-color="#1638be"/><stop offset="1" stop-color="#427bf5"/></linearGradient>
+<linearGradient id="clay"><stop stop-color="#fa583b"/><stop offset="1" stop-color="#e73919"/></linearGradient>
+<linearGradient id="scarlet"><stop stop-color="#cf2912"/><stop offset="1" stop-color="#8b180b"/></linearGradient>
+<linearGradient id="tray" x2=".7" y2="1"><stop stop-color="#898376"/><stop offset=".54" stop-color="#c7bdad"/><stop offset="1" stop-color="#ece3d0"/></linearGradient>
+<filter id="soft" x="-70%" y="-90%" height="280%" width="240%"><feGaussianBlur stdDeviation="12"/></filter>
+<filter id="shade" x="-40%" y="-90%" height="280%" width="220%"><feGaussianBlur stdDeviation="5"/></filter>
+<g id="mug">
+ <path d="M-84 0 15 52 188 40 227 9 150-25 64-35Z" fill="#60452e" opacity=".26" filter="url(#soft)"/>
+ <ellipse cx="5" cy="1" rx="92" ry="39" fill="#43311c" opacity=".59" filter="url(#shade)"/>
+ <path d="M81-131C174-155 166-53 89-43" stroke="#0e2075" stroke-width="36" fill="none" stroke-linecap="round"/>
+ <path d="M81-138C168-158 167-67 89-50" stroke="url(#enamel)" stroke-width="26" fill="none" stroke-linecap="round"/>
+ <path d="M82-147C119-152 145-144 145-113" stroke="#86aeff" stroke-width="5" opacity=".85" fill="none"/>
+ <path d="M-100-160L-87-13C-84 52 87 48 90-13L100-160Z" fill="url(#enamel)"/>
+ <path d="M-75-127L-68-38Q-67-23-57-21L-62-119Z" fill="#a6c7ff" opacity=".42"/>
+ <ellipse cy="-160" rx="100" ry="42" fill="#628cfd" stroke="#194de7" stroke-width="2"/>
+ <ellipse cy="-159" rx="88" ry="33" fill="url(#rim)"/>
+ <path d="M-87-156C-84-191 43-206 85-169" stroke="#06196a" stroke-width="4" opacity=".66" fill="none"/>
+ <path d="M-95-168C-72-210 50-210 88-178M-89-144Q-71-130-37-125" stroke="#c0d8ff" stroke-linecap="round" stroke-width="4" fill="none"/>
+</g>
+<g id="block">
+ <path d="M-82 3 7 54 196 23 196-15 55-40Z" fill="#623010" opacity=".35" filter="url(#soft)"/>
+ <path d="M-94 5 7 49 101 5 5-37Z" opacity=".52" fill="#5b3816" filter="url(#shade)"/>
+ <path d="M-94-132 0-92V42L-94 2Z" stroke="#ee4729" stroke-width="6" stroke-linejoin="round" fill="url(#clay)"/>
+ <path d="M94-132 0-92V42L94 2Z" stroke="#b32210" stroke-width="6" stroke-linejoin="round" fill="url(#scarlet)"/>
+ <path d="M-94-132 0-173 94-132 0-92Z" stroke="#ff7256" fill="#ff7b5a" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M-94-132 0-92 94-132M0-92V36" stroke="#ffb094" stroke-width="3" fill="none" stroke-linejoin="round"/>
+</g>
+<g id="dish">
+ <ellipse cx="12" cy="6" rx="145" ry="65" fill="#54350f" filter="url(#soft)" opacity=".38"/>
+ <ellipse rx="142" ry="62" fill="#9e651b"/><ellipse cy="-10" rx="142" ry="62" fill="#ffb343" stroke="#fecc72" stroke-width="3"/>
+ <ellipse cy="-10" rx="118" ry="48" fill="none" stroke="#dc852a" stroke-width="3"/>
+</g>
+<g id="target">
+ <path d="M-154-29 4-105 159-30 2 43Z" transform="translate(14 35)" opacity=".27" filter="url(#soft)" fill="#68451d"/>
+ <path d="M-154-29 2 43 159-30 159 12 2 87-154 12Z" fill="#676356"/>
+ <path d="M-154-29 2 43V87L-154 12Z" fill="#928978"/>
+ <path d="M-154-29 4-105 159-30 2 43Z" stroke="#fffdf3" stroke-width="9" stroke-linejoin="round" fill="url(#tray)"/>
+</g>
+</defs>
+<rect width="1000" height="590" fill="url(#wood)"/><rect width="1000" height="590" fill="url(#grid)"/><use href="#dish" transform="translate(342 207) scale(0.94)"/><use href="#mug" transform="translate(302 417) scale(0.92)"/><path d="M510 220C511 410 744 410 757 220" fill="#938971"/><ellipse cx="633" cy="220" rx="124" ry="55" stroke="white" stroke-width="10" fill="url(#tray)"/>
+<g transform="translate(545 427) rotate(-15)"><path d="M5 8H208" stroke="#58554e" stroke-width="24" stroke-linecap="round"/><path d="M5 1H208" stroke="#f5f5ee" stroke-width="19" stroke-linecap="round"/><ellipse rx="70" ry="31" fill="#716758"/><ellipse cy="-6" rx="70" ry="31" fill="url(#tray)" stroke="white" stroke-width="6"/></g></svg>
