@@ -10,20 +10,22 @@
   const draftKey='kp.formwork.space.1';
   const brush={ink:'flame',style:'ink',repeat:1,width:22,flow:true};
   const past=[],future=[],pointers=new Map();
-  const sheet=(strokes=[],key='',preview=false,lesson=false)=>({strokes,key,preview,lesson});
+  const sheet=(strokes=[],key='',preview=false)=>({strokes,key,preview});
+  let guides;
   let doc=sheet(),active=-1,chosen=0,tool='draw',grid=true,view,box,w=0,h=0,low=-2.45;
   let yaw=0,pitch=.24,aim=[0,0,0],scale=1;
   let drag=null,hover=null,frame=0,turn=null,spin=false,replay=0,previous=0,notice=0;
   let transient=null,editor=null,changed=true,playing=false,saving=false,manualView=false;
   let pickingDepth=false;
-  const drawScene=window.formStage($('geometry'),$('paper'),()=>invalidate());
+  const drawScene=window.formStage($('geometry'),$('paper'),()=>guides?.active?guides.redraw():invalidate());
   const isDialog=()=>document.querySelector('dialog[open]');
   const axisButtons=all('[data-axis]');
   const pressed=(el,state)=>el.setAttribute('aria-pressed',String(state));
   const select=(field,value)=>all('[data-'+field+']').forEach(b=>pressed(b,b.dataset[field]===String(value)));
   const current=()=>doc.strokes[active];
-  const name=()=>studies[doc.key]?.name||'Your sketch';
-  const renamer=()=>doc.key && !doc.preview ?name()+' · edit':name();
+  const design=()=>doc.key.startsWith('guide-')?window.formDesigns?.[doc.key.slice(6)]:null;
+  const name=()=>design()?.name||studies[doc.key]?.name||'Your sketch';
+  const renamer=()=>doc.key&&!doc.preview&&!design()?name()+' · edit':name();
   const focusCanvas=()=>space.focus({preventScroll:true});
   function announce(text,ms=3000){
     clearTimeout(notice);$('keep').hidden=true;hint.textContent=text;
@@ -43,10 +45,9 @@
       orbit:touch?'Drag to turn. Pinch to zoom.':'Drag to turn. Scroll to zoom. Alt + drag to pan.',
       erase:'Tap or sweep across strokes to erase them.'
     };
-    const lesson=doc.lesson&&tool==='draw';
-    $('lesson').hidden=doc.lesson||!(preview||(!doc.strokes.length&&tool==='draw'));
+    $('lesson').hidden=!!(replay||spin||drag);
     hint.textContent=replay?'Replaying the sketch. Tap to stop.':spin?'Tap the sketch to stop the spin.':
-      lesson?'Trace the orange petal. Eight petals follow your pen.':hints[tool];
+      hints[tool];
   }
   function useTool(next){
     pickingDepth=false;
@@ -55,7 +56,7 @@
     tool=next;select('tool',next);hover=null;
     space.dataset.cursor=next==='orbit'?'grab':next==='erase'?'erase':'crosshair';
     if(tool==='pull'&&current())chosen=0;
-    $('blank').hidden=!!doc.strokes.length||doc.lesson||tool!=='draw';
+    $('blank').hidden=!!doc.strokes.length||tool!=='draw';
     guideText();invalidate(false);
   }
   function refresh(){
@@ -64,7 +65,7 @@
     $('export').disabled=$('replay').disabled=$('spin').disabled=!count;
     $('count').textContent=count+(count===1?' stroke':' strokes');
     $('name').textContent=renamer();
-    $('blank').hidden=!!count||doc.lesson||tool!=='draw';
+    $('blank').hidden=!!count||tool!=='draw';
     const repeat=tool==='pull'&&current()?current().repeat:brush.repeat;
     $('pattern').classList.toggle('on',repeat!==1);
     $('pattern').querySelector('span').textContent=repeat===8?'Radial':repeat===2?'Mirror':'Repeat';
@@ -164,11 +165,16 @@
   }
   function fit(home=false){
     stopMotion();
-    if(home){yaw=studies[doc.key]?.yaw??0;pitch=doc.lesson?PI/2:(studies[doc.key]?.pitch??.24)}
+    if(home){
+      const pose=design()?.to;
+      yaw=pose?.[0]??studies[doc.key]?.yaw??0;
+      pitch=pose?.[1]??studies[doc.key]?.pitch??.24;
+    }
     ({aim,scale}=framed(doc.strokes,yaw,pitch,doc.key?(.88):.8));
     syncView();invalidate();
   }
   function resize(){
+    if(guides?.active){guides.resize();return}
     const rect=stage.getBoundingClientRect(),old=min(w,h),aspect=w/h;
     box=rect;
     if(rect.width===w && rect.height===h)return;
@@ -211,6 +217,7 @@
   }
   function tick(now){
     frame=0;
+    if(guides?.active)return;
     const dt=min(55,now-(previous||now));previous=now;
     if(turn){
       const t=turn.duration?clamp((now-turn.time)/turn.duration,0,1):1;
@@ -372,22 +379,7 @@
       return;
     }
     const stroke=drag?.draft||current();
-    if(doc.lesson&&tool==='draw'){
-      const u=min(w,h)*.39;
-      guide.save();guide.translate(w/2,h/2);
-      for(let k=drag?0:7;k>=0;k--){
-        guide.save();guide.rotate(tau*k/8);
-        guide.beginPath();guide.moveTo(-u*.04,-u*.1);
-        guide.bezierCurveTo(-u*.66,-u*1.24,u*.53,-u*1.18,u*.07,-u*.1);
-        guide.lineCap='round';guide.lineWidth=k===0?3:1.5;
-        guide.setLineDash(k===0?[4,7]:[2,4]);guide.strokeStyle=k===0?'#d64608':'#31383b47';
-        guide.stroke();guide.restore();
-      }
-      if(!drag)mark(-u*.04,-u*.1,6,'#d64608',true);
-      guide.restore();
-      if(!drag)return;
-    }
-    if((brush.repeat!==1&&tool==='draw'&&!doc.preview&&!doc.lesson)||tool==='coil'){
+    if((brush.repeat!==1&&tool==='draw'&&!doc.preview)||tool==='coil'){
       const a=view.project([0,-200,0]),b=view.project([0,200,0]);
       guide.save();guide.setLineDash([4,6]);guide.strokeStyle='#b6552677';
       guide.lineWidth=1.2;guide.beginPath();guide.moveTo(a[0],a[1]);guide.lineTo(b[0],b[1]);guide.stroke();guide.restore();
@@ -417,7 +409,7 @@
       guide.lineWidth=1;guide.beginPath();guide.moveTo(q[0],q[1]);guide.lineTo(top[0],top[1]);guide.stroke();guide.restore();
       mark(...top.slice(0,2),3,'#363a44',true);
       helper(tip,drag.lock?'#0a7160':'#202631');
-      if(!doc.lesson&&!drag.coil)sideView(drag.draft.points,q);
+      if(!drag.coil)sideView(drag.draft.points,q);
     }else if(drag?.kind==='pull'&&drag.draft){
       const hit=drag.hit,pts=paths(drag.draft)[hit.copy];helper(pts[hit.index],'#131825');
       if(drag.push)sideView(pts,view.project(pts[hit.index]),hit.index);
@@ -449,7 +441,7 @@
     const start=d.samples[0],close=d.samples.length>12&&hypot(at.x-start[0],at.y-start[1],(start[2]-d.depth)*scale)<10;
     const end=d.coil?null:close?view.world(start[0],start[1],start[2]):snap(at);
     d.lock=!!end;
-    const key={...brush,cup:doc.lesson,radius:clamp(brush.width*.5/scale,.001,1.15),flow:brush.flow&&!d.steered};
+    const key={...brush,radius:clamp(brush.width*.5/scale,.001,1.15),flow:brush.flow&&!d.steered};
     d.draft=d.coil?C.coil(d.samples,view,key):C.freehand(d.samples,view,key,final?end:null);
     if(!d.draft)return;
     transient=d.clean?[d.draft]:[...doc.strokes,d.draft];
@@ -581,7 +573,7 @@
           drag.samples.push([q.x,q.y,drag.depth,pressure(ev)]);
         }
         addSample(e);
-        if(!drag.steered&&!drag.coil){$('keep').hidden=$('lesson').hidden=true;hint.textContent=doc.lesson?'Lift to see it from the side.':e.pointerType==='touch'?'Slide a second finger up or down for depth.':'Scroll as you draw to guide the depth.'}
+        if(!drag.steered&&!drag.coil){$('keep').hidden=$('lesson').hidden=true;hint.textContent=e.pointerType==='touch'?'Slide a second finger up or down for depth.':'Scroll as you draw to guide the depth.'}
         break;
       }
       case 'pull':transformPull(at);break;
@@ -606,19 +598,16 @@
     space.dataset.cursor=tool==='orbit'?'grab':'crosshair';
     if(d.kind==='draw'&&d.draft){
       const first=d.clean||!doc.strokes.length;
-      const lesson=doc.lesson&&tool==='draw';
       const next=sheet(transient,d.clean?'':doc.key);
       if(commit(next,next.strokes.length-1)){
-        if(lesson&&!manualView)spinTo(yaw+1.68,.985,1750,true);
-        else if(first&&d.coil&&!manualView)spinTo(yaw+.38,.29,650,true);
+        if(first&&d.coil&&!manualView)spinTo(yaw+.38,.29,650,true);
         else if(first&&(brush.flow||d.steered)&&!manualView&&!reduced.matches){
           const center=C.bounds(next.strokes).center;
           const [cx,cy]=view.project(center);
           const edge=abs(cx-w/2)>.33*w||abs(cy-h/2)>.33*h;
           spinTo(yaw+.82,clamp(pitch+.115,-1.28,1.28),1180,edge||brush.repeat!==1);
         }
-        if(lesson)useTool('pull');
-        announce(lesson?'Drag one petal to bend all eight.':d.coil?'Choose Pull to reshape the coil.':first?'Try Pull to bend the line, or Orbit to turn it.':d.lock?'Snapped to a stroke.':'Drag again to add a stroke. Try Depth to reshape it.',3600);
+        announce(d.coil?'Choose Pull to reshape the coil.':first?'Try Pull to bend the line, or Orbit to turn it.':d.lock?'Snapped to a stroke.':'Drag again to add a stroke. Try Depth to reshape it.',3600);
       }
     }else if(d.kind==='pull'&&d.hit){
       const depth=pickingDepth&&!d.moved;
@@ -683,13 +672,6 @@
     panel.addEventListener('click',e=>{if(outside&&e.target===panel&&beyond(e))panel.close()});
   }
   $('new').onclick=()=>{load(sheet());focusCanvas()};
-  $('start-flower').onclick=$('lesson').onclick=()=>{
-    $('gallery-panel').close();
-    load(sheet([],'',false,true));
-    Object.assign(brush,{ink:'orchid',style:'ribbon',flow:true,repeat:8,width:clamp(Math.round(min(w,h)*.052),12,40)});
-    $('flow').checked=true;$('width').value=brush.width;$('width').oninput();
-    refresh();focusCanvas();
-  };
   $('keep').onclick=()=>{
     stopMotion();commit({...doc,preview:false});
     useTool('pull');announce('Drag a stroke to bend it. Choose Draw to add your own.');
@@ -773,7 +755,6 @@
   all('[data-repeat]').forEach(b=>b.onclick=()=>{
     $('repeat-panel').close();
     const count=Number(b.dataset.repeat);
-    if(doc.lesson&&count!==8)doc={...doc,lesson:false};
     if(scope==='active'&&current()&&current().repeat!==count){
       edit(active,{...current(),repeat:count});
       if(!manualView)spinTo(yaw+.55,clamp(pitch+.12,-1.14,1.14),740,true);
@@ -899,26 +880,30 @@
   };
 
   $('export').onclick=()=>modal('export-panel');
-  function save(blob,ext){
+  function save(blob,ext,key){
     if(!blob)throw new Error('File could not be created.');
     const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.download='Loftbrush-'+(doc.key||'sketch')+'.'+ext;a.href=url;
+    a.download='Loftbrush-'+(key||'sketch')+'.'+ext;a.href=url;
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
   async function download(ext){
-    if(saving||!doc.strokes.length)return;
+    if(saving)return;
+    const job=guides?.active?guides.snapshot():{strokes:doc.strokes,view,low,camera:cameraState(),id:doc.key};
+    if(!job.strokes.length)return;
+    const feedback=guides?.active?guides.notify:announce;
     saving=true;
     const b=$(ext);
     b.disabled=true;b.setAttribute('aria-busy','true');
     try{
-      if(ext==='glb')save(F.glb(doc.strokes,cameraState()),ext);
+      if(ext==='glb')save(F.glb(job.strokes,job.camera),ext,job.id);
       else{
-        const out=drawScene(view,doc.strokes,low,false,false,null,true);
-        invalidate();save(await new Promise(done=>out.toBlob(done)),ext);
+        const out=drawScene(job.view,job.strokes,job.low,false,false,null,true);
+        if(guides?.active)guides.redraw();else invalidate();
+        save(await new Promise(done=>out.toBlob(done)),ext,job.id);
       }
-      $('export-panel').close();announce(ext.toUpperCase()+' ready. Check your downloads.');
+      $('export-panel').close();feedback(ext.toUpperCase()+' ready. Check your downloads.');
     }catch{
-      $('export-panel').close();announce('Could not save the file. Try a smaller sketch.');
+      $('export-panel').close();feedback('Could not save the file. Try a smaller sketch.');
     }finally{b.disabled=false;b.removeAttribute('aria-busy');saving=false}
   }
   $('png').onclick=()=>download('png');
@@ -939,7 +924,7 @@
 
   let spaceHeld=false;
   document.addEventListener('keydown',e=>{
-    if(isDialog()||e.defaultPrevented||e.altKey)return;
+    if(guides?.active||isDialog()||e.defaultPrevented||e.altKey)return;
     const k=e.key.toLowerCase(),cmd=e.metaKey||e.ctrlKey;
     if(k==='escape'){
       if(drag||spin||replay||turn){e.preventDefault();stopMotion();if(drag)cancelGesture()}
@@ -976,6 +961,27 @@
   window.addEventListener('blur',()=>{spaceHeld=false;if(drag)cancelGesture()});
   window.addEventListener('pagehide',remember);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMotion();remember()}});
+  // Entering a guide leaves the free drawing and its undo stack intact.
+  // Only Edit sketch commits the finished design to this workspace.
+  guides=window.setupGuides?.({
+    drawScene,
+    prepare(){stopMotion();if(drag)cancelGesture();hover=null;spaceHeld=false},
+    restore(result){
+      resize();
+      if(result){
+        load(sheet(result.strokes,'guide-'+result.id));
+        restoreCamera(result.camera);remember();useTool('orbit');
+        announce('Drag to turn it. Choose Pull to reshape any line.');
+      }else {refresh();guideText()}
+      focusCanvas();
+    },
+    exportFile:()=>modal('export-panel')
+  });
+  if(!guides){
+    const missing=()=>announce('Guides could not load. Refresh to try again.');
+    $('lesson').onclick=missing;
+    $('open-guides').hidden=$('help-guides').hidden=true;
+  }
   let restored=null;
   try{
     const data=JSON.parse(sessionStorage.getItem(draftKey));
@@ -993,7 +999,8 @@
   new ResizeObserver(resize).observe(stage);
   useTool('draw');refresh();
   // Embedded projects must be ready to draw or close with the first key.
-  if(window.parent===window&&!restored&&!fromPreview&&!reduced.matches){
+  guides?.init();
+  if(!guides?.active&&!isDialog()&&window.parent===window&&!restored&&!fromPreview&&!reduced.matches){
     const startYaw=yaw; yaw-=.45;pitch+=.105;
     ({aim,scale}=framed(doc.strokes,yaw,pitch,.81));syncView();
     spinTo(startYaw,studies.koi.pitch,2100,true);

@@ -228,12 +228,28 @@
   const linear=x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);
   function mesh(stroke,sides=14) {
     const {style,ink}=stroke;
-    const pos=[],nor=[],col=[],tri=[];
-    for(const raw of copies(stroke)){
+    // Size the buffers once. A closed wire shares its last ring with the
+    // first. An open stroke adds a center vertex for each end cap.
+    let rings=0,caps=0;
+    const paths=copies(stroke).map(raw=>{
+      const closed=style==='wire'&&raw.length>=5&&distance(raw[0],raw.at(-1))<.00001;
+      rings+=raw.length-(closed?1:0);
+      if(!closed)caps+=2;
+      return {raw,closed};
+    });
+    const vertices=rings*sides+caps,flat=style==='ribbon'?.195:1;
+    const pos=new Float32Array(vertices*3),nor=new Float32Array(vertices*3),col=new Float32Array(vertices*3);
+    const Index=vertices>65535?Uint32Array:Uint16Array;
+    const tri=new Index(rings*sides*6);
+    let at=0,index=0;
+    function face(a,b,c){tri[index++]=a;tri[index++]=b;tri[index++]=c}
+    const rim=Array.from({length:sides},(_,j)=>{
+      const a=tau*j/sides;
+      return [cos(a),sin(a)*flat,sin(a)/flat];
+    });
+    for(const {raw,closed} of paths){
       const pts=style==='ribbon'?ribbonWidths(raw):raw;
-      const count=pts.length,last=count-1;
-      const base=pos.length/3,flat=style==='ribbon'?.195:1;
-      const closed=style==='wire'&&count>=5&&distance(pts[0],pts[last])<.00001;
+      const count=pts.length,last=count-1,base=at/3;
       let tangent,normal,firstDir;
       for(let i=0;i<(closed?last:count);i++){
         const q=pts[i],before=pts[closed&&!i?last-1:max(i-1,0)],after=pts[min(i+1,last)];
@@ -248,14 +264,21 @@
         const c=pigment(ink,closed?(.5-.5*cos(t*tau)):t).map(linear);
         const slope=clamp((after[3]-before[3])/(len||1),-3,3);
         for(let j=0;j<sides;j++){
-          const a=tau*j/sides,u=cos(a),v=sin(a);
-          const radial=add(mul(n,u),bitan,v*flat);
-          pos.push(...add(q,radial,q[3]));
-          nor.push(...unit(add(add(mul(n,u),bitan,v/flat),tangent,-slope)));
-          col.push(...c);
+          // The nib radius and its normal use reciprocal flattening.
+          // Write straight into the render buffers to keep dragging smooth.
+          const [u,v,inverse]=rim[j];
+          const x=n[0]*u+bitan[0]*inverse-tangent[0]*slope;
+          const y=n[1]*u+bitan[1]*inverse-tangent[1]*slope;
+          const z=n[2]*u+bitan[2]*inverse-tangent[2]*slope;
+          const scale=1/(hypot(x,y,z)||1);
+          nor[at]=x*scale;nor[at+1]=y*scale;nor[at+2]=z*scale;
+          for(let k=0;k<3;k++){
+            pos[at]=q[k]+q[3]*(n[k]*u+bitan[k]*v);
+            col[at++]=c[k];
+          }
           if(i){
             const row=base+i*sides,y=row+j,z=row+(j+1)%sides;
-            tri.push(y-sides,z-sides,y,y,z-sides,z);
+            face(y-sides,z-sides,y);face(y,z-sides,z);
           }
         }
       }
@@ -269,23 +292,22 @@
         }
         for(let j=0;j<sides;j++){
           const a=row+j,b=row+(j+1)%sides,c=base+(j+shift)%sides,d=base+(j+1+shift)%sides;
-          tri.push(a,b,c,c,b,d);
+          face(a,b,c);face(c,b,d);
         }
         continue;
       }
       for(const i of [0,last]){
-        const cap=pos.length/3,start=base+i*sides;
-        pos.push(...pts[i].slice(0,3));
-        nor.push(...(i?tangent:mul(firstDir,-1)));
-        col.push(...pigment(ink,i?1:0).map(linear));
+        const cap=at/3,start=base+i*sides;
+        pos.set(pts[i].slice(0,3),at);
+        nor.set(i?tangent:mul(firstDir,-1),at);
+        col.set(pigment(ink,i?1:0).map(linear),at);at+=3;
         for(let j=0;j<sides;j++){
           const a=start+j,b=start+(j+1)%sides;
-          if(i)tri.push(cap,a,b);else tri.push(cap,b,a);
+          if(i)face(cap,a,b);else face(cap,b,a);
         }
       }
     }
-    return {positions:new Float32Array(pos),normals:new Float32Array(nor),colors:new Float32Array(col),
-      indices:pos.length/3>65535?new Uint32Array(tri):new Uint16Array(tri)};
+    return {positions:pos,normals:nor,colors:col,indices:tri};
   }
 
   const api={tau,clamp,add,mul,dot,cross,unit,distance,mix,between,smooth,arc,inks,pigment,camera,
@@ -778,7 +800,9 @@
         const p=pts[i],height=p[1]-low;
         const q=project([p[0]+height*.07,low,p[2]-height*.08]);
         const r=clamp((p[3]+.06+height*.048)*view.scale,2,150);
-        s.moveTo(q[0]+r,q[1]);s.arc(q[0],q[1],r,0,tau);
+        s.moveTo(q[0]+r,q[1]);
+        if(view.grounded)s.ellipse(q[0],q[1],r,r*Math.max(.05,Math.abs(view.front[1])),0,0,tau);
+        else s.arc(q[0],q[1],r,0,tau);
       }
       s.fill();
     }

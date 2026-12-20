@@ -143,7 +143,9 @@
         const p=pts[i],height=p[1]-low;
         const q=project([p[0]+height*.07,low,p[2]-height*.08]);
         const r=clamp((p[3]+.06+height*.048)*view.scale,2,150);
-        s.moveTo(q[0]+r,q[1]);s.arc(q[0],q[1],r,0,tau);
+        s.moveTo(q[0]+r,q[1]);
+        if(view.grounded)s.ellipse(q[0],q[1],r,r*Math.max(.05,Math.abs(view.front[1])),0,0,tau);
+        else s.arc(q[0],q[1],r,0,tau);
       }
       s.fill();
     }

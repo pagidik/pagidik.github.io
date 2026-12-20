@@ -1,0 +1,539 @@
+/* Guided drawing uses the same renderer, strokes and file format as free
+   drawing. Only the small set of shape choices is saved between steps. */
+'use strict';
+(() => {
+  const C=window.Curves,models=window.formDesigns;
+  if(!models)return;
+  const {clamp,mix,tau}=C;
+  const {abs,hypot,min,max,PI}=Math;
+  const $=id=>document.getElementById(id);
+  const tuning={
+    lamp:['Reach',1,'dx'],flower:['Petal lift',0,'dy'],butterfly:['Wingspan',1,'dx'],
+    chair:['Arm height',2,'dy'],vase:['Vase width',0,'dx'],koi:['Tail lift',2,'dy']
+  };
+  const key='kp.loftbrush.guides.1';
+  const distance=(a,b)=>hypot(a[0]-b[0],a[1]-b[1]);
+  const boot=new URL(location.href).searchParams.get('guide');
+  const isDesign=id=>Object.hasOwn(models,id)&&!!models[id].name;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Frame the whole object, including parts yet to be drawn. Tubes have
+  // radius across their axis, not along it (especially the lamp's base).
+  function frame(strokes,yaw,pitch,w,h,pad){
+    const plane=C.camera(yaw,pitch,[0,0,0],1,0,0);
+    let l=Infinity,t=l,r=-l,b=r,n=r,f=l;
+    for(const s of strokes)for(const pts of C.copies(s))for(let i=0;i<pts.length;i++){
+      const p=pts[i],[x,y,z]=plane.project(p);
+      let rx=p[3],ry=p[3];
+      if(rx>.2){
+        const tangent=C.unit(C.add(pts[i+1]||p,pts[i-1]||p,-1));
+        rx*=Math.sqrt(max(0,1-C.dot(tangent,plane.right)**2));
+        ry*=Math.sqrt(max(0,1-C.dot(tangent,plane.up)**2));
+      }
+      l=min(l,x-rx);r=max(r,x+rx);t=min(t,y-ry);b=max(b,y+ry);
+      n=max(n,z);f=min(f,z);
+    }
+    const zoom=min((w-2*pad)/(r-l),(h-2*pad)/(b-t));
+    return C.camera(yaw,pitch,plane.delta((l+r)/2,(t+b)/2,(n+f)/2),max(1,zoom),w,h);
+  }
+
+  // Sample at equal screen distances so the guide tracks a finger around
+  // tight bends just as easily as along a straight line.
+  function route(line,view){
+    const points=line.map(p=>{const [x,y]=view.project(p);return [x,y,0]});
+    const length=C.arc(points).at(-1);
+    return C.resample(points,length/112,112);
+  }
+  const grounded=id=>['lamp','chair','vase'].includes(id);
+  function ground(strokes,id){
+    // Keep the rigid objects resting on their bases even when the foot is a
+    // wide, shallow tube. The organic designs float a little above the paper.
+    if(!grounded(id))return C.bounds(strokes).low-.46;
+    let y=Infinity;
+    for(const s of strokes)for(const p of s.points)y=min(y,p[1]-min(p[3],.09));
+    return y-.035;
+  }
+  // Reuse a stroke's mesh while a different part changes. Check every
+  // coordinate, including the radius, before sharing a renderer cache entry.
+  function identical(a,b){
+    if(!b||a.ink!==b.ink||a.style!==b.style||a.repeat!==b.repeat||a.points.length!==b.points.length)return false;
+    for(let i=0;i<a.points.length;i++){
+      const p=a.points[i],q=b.points[i];
+      if(p[0]!==q[0]||p[1]!==q[1]||p[2]!==q[2]||p[3]!==q[3])return false;
+    }
+    return true;
+  }
+  function fresh(){
+    return {at:0,dx:0,dy:0,weight:0,reversed:false};
+  }
+  function follow(samples,progress,from,to,tolerance){
+    // Fill gaps between events on a slow device. Search forward locally so
+    // the return side of a petal cannot be mistaken for the first side.
+    const gap=distance(from,to);
+    if(gap<.001)return;
+    const count=clamp(Math.ceil(gap/4),1,128),end=samples.length-1;
+    const windowSize=Math.ceil(10/max(.2,distance(samples[0],samples[1])))+2;
+    for(let j=1;j<=count;j++){
+      const point=[mix(from[0],to[0],j/count),mix(from[1],to[1],j/count)];
+      let best=progress.at,score=distance(point,samples[best]);
+      for(let k=progress.at+1;k<=min(end,progress.at+windowSize);k++){
+        const d=distance(point,samples[k]);
+        if(d<score){score=d;best=k}
+      }
+      if(score>tolerance||best===progress.at)continue;
+      const weight=best-progress.at;
+      progress.dx+=weight*(point[0]-samples[best][0]);
+      progress.dy+=weight*(samples[best][1]-point[1]);
+      progress.weight+=weight;progress.at=best;
+    }
+  }
+
+  function setup({drawScene,prepare,restore,exportFile}){
+    const board=$('trace'),pen=board.getContext('2d');
+    const ghost=$('template-model'),canvas=$('geometry'),incoming=$('incoming'),picker=$('design-panel');
+    const cards=new Map(),saved=new Map();
+    let id='',moves=[],redo=[],color=0,steps=[],strokes=[],angle,view,low;
+    let w=0,h=0,box,samples,progress=fresh(),finger=null;
+    let movie=null,raf=0,notice=0,dirty=false,labelBox;
+    const done=()=>moves.length===steps.length;
+    const current=()=>steps[moves.length];
+    const focus=()=>board.focus({preventScroll:true});
+    const say=text=>{$('step-note').textContent=text};
+    const canFinish=()=>progress.at>=(samples.length-1)*.86;
+    const tolerance=()=>clamp(min(w,h)*.073,20,38);
+    function remember(){
+      if(!id)return;
+      const partial=!done()&&progress.at?{...progress}:null;
+      saved.set(id,{moves:moves.slice(),color,partial,angle:done()?angle.slice():null});
+      try{sessionStorage.setItem(key,JSON.stringify(Object.fromEntries(saved)))}catch{}
+    }
+    try{
+      const data=JSON.parse(sessionStorage.getItem(key))||{};
+      for(const k of Object.keys(models)){
+        const s=data[k];
+        if(!s||!Array.isArray(s.moves)||s.moves.length>models[k].count||
+          !s.moves.every(p=>p&&[p.dx,p.dy].every(v=>Number.isFinite(v)&&abs(v)<=1)))continue;
+        if(!Number.isInteger(s.color)||!models[k].choices[s.color])continue;
+        if(!Array.isArray(s.angle)||s.angle.length!==2||!s.angle.every(Number.isFinite)||abs(s.angle[1])>PI/2)s.angle=null;
+        const p=s.partial;
+        if(!p||!Number.isInteger(p.at)||p.at<1||p.at>112||p.weight!==p.at||
+           ![p.dx,p.dy].every(v=>Number.isFinite(v)&&abs(v)<=p.weight*40))s.partial=null;
+        saved.set(k,s);
+      }
+    }catch{}
+    function address(value){
+      if(window.parent!==window)return;
+      const url=new URL(location.href);
+      if(value)url.searchParams.set('guide',value);
+      else url.searchParams.delete('guide');
+      if(url.href!==location.href)history.replaceState(history.state,'',url);
+    }
+    function choose(){
+      if(id){stopDemo();remember()}
+      for(const [k,model] of Object.entries(models)){
+        if(!isDesign(k))continue;
+        const entry=saved.get(k),count=entry?.moves.length||0;
+        if(!cards.has(k)){
+          const card=document.createElement('button');
+          card.dataset.guide=k;
+          if(k==='flower')card.id='start-flower';
+          const photo=document.createElement('img');
+          photo.src='../portfolio/form/guide-'+k+'.webp';
+          photo.alt='';photo.width=480;photo.height=324;photo.draggable=false;
+          const title=document.createElement('b'),label=document.createElement('small');
+          title.textContent=model.name;
+          const icon=$('lesson').lastElementChild.cloneNode(true);
+          card.append(photo,title,label,icon);
+          card.onclick=()=>{picker.close();start(k)};
+          $('design-list').append(card);
+          cards.set(k,{card,label,total:model.count});
+        }
+        const {card,label,total}=cards.get(k);
+        card.toggleAttribute('data-resume',!!(count||entry?.partial));
+        label.textContent=count===total?'View your design':count||entry?.partial?'Resume step '+(count+1)+' of '+total:total+(total===1?' step':' steps');
+      }
+      picker.showModal();picker.scrollTop=0;
+    }
+    function start(next){
+      if(!isDesign(next))return;
+      if(id===next){focus();return}
+      if(id){remember();clear()}else prepare();
+      id=next;const s=saved.get(id);
+      moves=s?.moves.slice()||[];color=s?.color||0;angle=s?.angle?.slice();
+      redo=[];progress=fresh();
+      $('workshop').hidden=board.hidden=false;
+      board.toggleAttribute('data-touch',!!navigator.maxTouchPoints);
+      $('design-name').textContent=models[id].name;
+      createFinishes();address(id);build(false,s?.partial);focus();
+    }
+    function clear(){
+      clearTimeout(notice);cancelAnimationFrame(raf);raf=0;movie=null;
+      dirty=false;finger=null;resetWatch();
+    }
+    function leave(keep){
+      if(!id)return;
+      const result=keep&&done()?snapshot():null;
+      remember();clear();id='';address('');
+      $('workshop').hidden=board.hidden=ghost.hidden=true;
+      incoming.hidden=true;ghost.width=incoming.width=board.width=1;
+      delete document.body.dataset.guiding;
+      steps=[];strokes=[];samples=null;
+      restore(result);
+    }
+    function createFinishes(){
+      const group=$('finishes');group.replaceChildren();
+      models[id].choices.forEach(({ink,label},i)=>{
+        const button=document.createElement('button');
+        button.dataset.ink=ink;button.title=label;
+        button.setAttribute('aria-label',label+' finish');
+        button.style.setProperty('--paint','linear-gradient(135deg,'+C.inks[ink].slice().reverse().join(',')+')');
+        button.onclick=()=>{if(i!==color){color=i;updateFinish();updateModel()}};
+        group.append(button);
+      });
+      $('tune').querySelector('span').textContent=tuning[id][0];
+    }
+    function updateFinish(){
+      Array.from($('finishes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===color)));
+      const [,i,field]=tuning[id];
+      $('adjust-shape').value=Math.round(100*moves[i][field]);
+    }
+    function updateModel(){
+      dirty=true;requestFrame();remember();
+    }
+    $('adjust-shape').oninput=e=>{
+      const [,i,field]=tuning[id];
+      moves[i]={...moves[i],[field]:Number(e.target.value)/100};
+      updateModel();
+    };
+    function geometry(){
+      const previous=steps;
+      steps=models[id].make(moves,color);
+      for(let i=0;i<steps.length;i++){
+        const before=previous[i]?.strokes,after=steps[i].strokes;
+        if(!before)continue;
+        for(let j=0;j<after.length;j++)if(identical(after[j],before[j]))after[j]=before[j];
+      }
+      strokes=steps.flatMap(s=>s.strokes);
+      low=ground(strokes,id);dirty=false;
+    }
+    function build(reveal=false,resume=null){
+      clear();progress=resume?{...resume}:fresh();geometry();
+      const ready=done(),model=models[id];
+      document.body.dataset.guiding=ready?'finish':'trace';
+      $('step-count').textContent=ready?'Complete':'Step '+(moves.length+1)+' of '+steps.length;
+      const bars=steps.map((_,i)=>{
+        const bar=document.createElement('i');
+        if(i<moves.length)bar.style.setProperty('--fill','100%');
+        if(i===moves.length)bar.className='active';
+        return bar;
+      });
+      $('milestones').replaceChildren(...bars);
+      $('step-undo').disabled=!moves.length&&!progress.at;$('step-redo').disabled=!redo.length;
+      $('trace-actions').hidden=ready;$('design-edit').hidden=!ready;
+      ghost.hidden=incoming.hidden=ready;
+      if(ready)incoming.width=ghost.width=1;
+      board.setAttribute('aria-label',ready?'Drag to rotate the design, or use the arrow keys.':'Drag along the orange path, or press Enter to add the step.');
+      if(ready){
+        $('step-title').textContent='Make it yours';
+        say('Drag to turn it. Try a color or adjust the shape.');
+        updateFinish();
+        if(!angle)angle=model.to.slice();
+      }else{
+        angle=model.from.slice();
+        $('step-title').textContent=current().title;
+        say(resume?'Continue from the orange dot.':moves.length?current().hint:'Drag the orange dot along the dashed line.');
+      }
+      const turn=ready&&reveal&&!reduced.matches;
+      if(turn){
+        angle=model.from.slice();
+        movie={kind:'reveal',start:performance.now(),duration:980};
+      }else if(ready&&reveal)angle=model.to.slice();
+      resize(true);remember();if(turn)requestFrame();
+    }
+
+    function resize(force=false){
+      if(!id)return;
+      box=board.getBoundingClientRect();
+      if(!force&&w===box.width&&h===box.height)return;
+      w=max(1,box.width);h=max(1,box.height);finger=null;
+      const density=min(2,devicePixelRatio||1);
+      board.width=Math.round(w*density);board.height=Math.round(h*density);
+      pen.setTransform(board.width/w,0,0,board.height/h,0,0);
+      render();
+    }
+    function render(){
+      if(dirty)geometry();
+      const dim=min(w,h);
+      view=frame(strokes,...angle,w,h,min(dim*.2,max(24,dim*(done()?.068:.092))));
+      view.grounded=grounded(id);
+      if(done()){
+        drawScene(view,strokes,low,false,!!(movie||finger));
+        return;
+      }
+      // A pale impression of the exact object stays underneath the pieces
+      // already completed. Never upload an overlay to the exported drawing.
+      drawScene(view,strokes,low,false);
+      ghost.width=canvas.width;ghost.height=canvas.height;
+      ghost.getContext('2d').drawImage(canvas,0,0);
+      const placed=steps.slice(0,moves.length).flatMap(s=>s.strokes);
+      // Render the upcoming part once, in the same camera. Reveal it as
+      // the pen moves without rebuilding hundreds of meshes on every move.
+      if(moves.length<steps.length-1)drawScene(view,[...placed,...current().strokes],low,false);
+      incoming.width=canvas.width;incoming.height=canvas.height;
+      incoming.getContext('2d').drawImage(canvas,0,0);
+      drawScene(view,placed,low,false);
+      samples=route(current().line,view);
+      if(progress.reversed)samples.reverse();
+      paint();
+    }
+    function line(pts,from,to,color,width,dashes=[]){
+      if(to<=from)return;
+      pen.beginPath();pen.moveTo(...pts[from]);
+      for(let i=from+1;i<=to;i++)pen.lineTo(...pts[i]);
+      pen.strokeStyle=color;pen.lineWidth=width;pen.setLineDash(dashes);pen.stroke();
+    }
+    function dot(p,r,ink){
+      pen.fillStyle=ink;pen.beginPath();pen.arc(p[0],p[1],r,0,tau);pen.fill();
+    }
+    function tag(p,label){
+      pen.font='700 12px Jakarta, Arial, sans-serif';
+      const bw=Math.ceil(pen.measureText(label).width)+20,bh=26;
+      let x=0,y=0,score=-1;
+      // Place the label on a clear side of the dot for any aspect ratio.
+      for(const [dx,dy] of [[-1,0],[0,-1],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]]){
+        const sx=clamp(p[0]+dx*(bw/2+18),bw/2+2,w-bw/2-2);
+        const sy=clamp(p[1]+dy*32,bh/2+2,h-bh/2-2);
+        let gap=Infinity;
+        for(const [px,py] of samples){
+          gap=min(gap,hypot(max(0,abs(px-sx)-bw/2),max(0,abs(py-sy)-bh/2)));
+        }
+        const fit=min(18,gap)-(dx&&dy?4:0);
+        if(fit>score){x=sx;y=sy;score=fit}
+      }
+      if(score<5)return;
+      labelBox={x,y,bw,bh};
+      pen.fillStyle='#222321';
+      pen.beginPath();pen.roundRect(x-bw/2,y-bh/2,bw,bh,14);pen.fill();
+      pen.textAlign='center';pen.textBaseline='middle';pen.fillStyle='white';pen.fillText(label,x,y+.2);
+    }
+    function paint(index=progress.at){
+      const end=samples.length-1,here=samples[index],target=samples[end];
+      const orange='#d84008',ink='#982905',white='#fffefa';
+      pen.clearRect(0,0,w,h);labelBox=null;
+      incoming.style.opacity=String(C.smooth(index/end));
+      pen.lineCap='round';pen.lineJoin='round';
+      line(samples,0,end,white,8);
+      line(samples,index,end,orange,3.6,[5,8]);
+      line(samples,0,index,ink,5);
+      pen.setLineDash([]);
+      const mid=Math.round(mix(index,end,.54));
+      if(mid>index&&distance(samples[mid],here)>27&&distance(samples[mid],target)>25){
+        const p=samples[mid],q=samples[mid-1];
+        pen.save();pen.translate(p[0],p[1]);pen.rotate(Math.atan2(p[1]-q[1],p[0]-q[0]));
+        pen.beginPath();pen.moveTo(-4,-5);pen.lineTo(3,0);pen.lineTo(-4,5);
+        pen.lineWidth=6;pen.strokeStyle=white;pen.stroke();pen.lineWidth=3.5;pen.strokeStyle=orange;pen.stroke();pen.restore();
+      }
+      dot(target,10,white);dot(target,8,orange);dot(target,5,white);
+      dot(here,finger?20:17,'#e851162b');dot(here,12,white);dot(here,9.5,orange);
+      dot(here,3.2,white);
+      if(!finger&&!movie)tag(here,index?'Continue':'Start');
+      $('milestones').children[moves.length].style.setProperty('--fill',100*index/end+'%');
+    }
+    function requestFrame(){
+      if(!raf)raf=requestAnimationFrame(tick);
+    }
+    function tick(now){
+      raf=0;
+      if(!id)return;
+      if(!movie){
+        if(done())render();else paint();
+        return;
+      }
+      const t=clamp((now-movie.start)/movie.duration,0,1),v=C.smooth(t);
+      if(movie.kind==='reveal'){
+        const {from,to}=models[id];
+        angle=[mix(from[0],to[0],v),mix(from[1],to[1],v)];
+        if(t===1){movie=null;remember()}
+        render();
+      }else if(t===1){
+        const add=movie.kind==='add';
+        movie=null;resetWatch();
+        if(add){advance(false);return}
+        paint();say(progress.at?'Keep going from the dot.':'Your turn. Drag from the dot to the ring.');
+      }else{
+        const index=Math.round(mix(progress.at,samples.length-1,min(1,v*1.06)));
+        paint(index);
+      }
+      if(movie)requestFrame();
+    }
+    function resetWatch(){
+      const b=$('watch-step');
+      b.setAttribute('aria-pressed','false');b.querySelector('span').textContent='Show me';
+      b.querySelector('use').setAttribute('href','#play');
+      $('add-step').disabled=false;
+    }
+    function stopDemo(){
+      if(!movie)return;
+      movie=null;resetWatch();
+      if(!done()){paint();say(current().hint)}
+      else {render();remember()}
+    }
+    function demo(add){
+      if(finger||done()||movie?.kind==='add')return;
+      if(movie){stopDemo();if(!add)return}
+      if(add&&reduced.matches){advance(false);return}
+      movie={kind:add?'add':'watch',start:performance.now(),duration:add?480:2000};
+      if(add)$('add-step').disabled=true;
+      else{
+        const b=$('watch-step');
+        b.setAttribute('aria-pressed','true');b.querySelector('span').textContent='Stop';
+        b.querySelector('use').setAttribute('href','#stop');
+        say('Watch the dot travel to the ring.');
+      }
+      requestFrame();
+    }
+    function advance(byHand){
+      if(done())return;
+      const divisor=max(1,progress.weight)*tolerance()*.56;
+      const value=d=>byHand?clamp(d/divisor,-1,1):0;
+      moves.push({dx:value(progress.dx),dy:value(progress.dy)});
+      redo=[];build(true);focus();
+    }
+    function travel(forward){
+      if(finger)return;
+      stopDemo();
+      if(!forward&&progress.at){
+        if(progress.reversed)samples.reverse();
+        progress=fresh();paint();say(current().hint);$('step-undo').disabled=!moves.length;remember();return;
+      }
+      const source=forward?redo:moves;
+      if(!source.length)return;
+      (forward?moves:redo).push(source.pop());
+      build(forward);focus();
+    }
+
+    const local=e=>[e.clientX-box.left,e.clientY-box.top];
+    function down(e){
+      if(finger||e.button!==0||movie?.kind==='add')return;
+      e.preventDefault();stopDemo();board.setAttribute('data-touch','');focus();
+      box=board.getBoundingClientRect();
+      const pos=local(e);
+      if(!done()){
+        // The caption works as a handle as well as a tap for a demonstration.
+        const onTag=labelBox&&abs(labelBox.x-pos[0])<=labelBox.bw/2&&abs(labelBox.y-pos[1])<=labelBox.bh/2;
+        if(!onTag){
+          const start=distance(pos,samples[progress.at]),end=distance(pos,samples.at(-1));
+          if(!progress.at&&end<start&&end<=tolerance()+12){
+            samples.reverse();progress.reversed=!progress.reversed;
+          }else if(start>tolerance()+12){
+            say(progress.at?'Continue from the orange dot.':'Start on the orange dot. Try Show me for a demo.');
+            return;
+          }
+        }
+      }
+      board.setPointerCapture(e.pointerId);
+      finger={id:e.pointerId,last:pos,start:pos,angle,at:progress.at};
+      if(!done()){say('Follow the line to the ring.');paint()}
+    }
+    function move(e){
+      if(finger?.id!==e.pointerId)return;
+      const pos=local(e);
+      if(done()){
+        const scale=4.1/min(w,h),start=finger.start;
+        angle=[finger.angle[0]-(pos[0]-start[0])*scale,clamp(finger.angle[1]+(pos[1]-start[1])*scale,-PI/2,PI/2)];
+        requestFrame();return;
+      }
+      const before=canFinish();
+      for(const ev of e.getCoalescedEvents?.()||[]){
+        const p=local(ev);follow(samples,progress,finger.last,p,tolerance());finger.last=p;
+      }
+      follow(samples,progress,finger.last,pos,tolerance());
+      finger.last=pos;
+      if(!before&&canFinish())say('Lift to add this part.');
+      requestFrame();
+    }
+    function up(e){
+      if(finger?.id!==e.pointerId)return;
+      move(e);
+      const at=finger.at;finger=null;
+      if(done()){remember();requestFrame();return}
+      if(canFinish()){advance(true);return}
+      $('step-undo').disabled=!moves.length&&!progress.at;
+      if(at===progress.at){demo(false);return}
+      remember();say('Continue from the dot. Your line is still here.');
+      requestFrame();
+    }
+    function cancel(){
+      if(!finger)return;
+      finger=null;
+      if(!done()){
+        say(progress.at?'Continue from the dot.':current().hint);
+        $('step-undo').disabled=!moves.length&&!progress.at;
+      }
+      remember();
+      requestFrame();
+    }
+    board.addEventListener('pointerdown',down);
+    board.addEventListener('pointermove',move);
+    board.addEventListener('pointerup',up);
+    board.addEventListener('pointercancel',cancel);
+    board.addEventListener('lostpointercapture',e=>{if(finger?.id===e.pointerId)cancel()});
+    board.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+    board.oncontextmenu=e=>e.preventDefault();
+    document.addEventListener('keydown',e=>{
+      if(!id||e.defaultPrevented||document.querySelector('dialog[open]'))return;
+      board.removeAttribute('data-touch');
+      const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
+      if(k==='escape'){
+        if(finger)cancel();else if(movie)stopDemo();else leave(false);
+      }else if(cmd&&(k==='z'||k==='y'))travel(k==='y'||e.shiftKey);
+      else if(cmd&&k==='s'&&done())$('save-design').click();
+      else if(e.target===board&&['enter',' '].includes(k)&&!done()){
+        if(!e.repeat)demo(true);
+      }else if(e.target===board&&done()&&['home','arrowleft','arrowright','arrowup','arrowdown'].includes(k)){
+        stopDemo();
+        if(k==='home')angle=models[id].to.slice();
+        else{
+          angle[0]+=(k==='arrowleft'?.14:k==='arrowright'?-.14:0);
+          angle[1]=clamp(angle[1]+(k==='arrowup'?.14:k==='arrowdown'?-.14:0),-PI/2,PI/2);
+        }
+        remember();requestFrame();
+      }else return;
+      e.preventDefault();
+    });
+    function snapshot(){
+      stopDemo();if(dirty)render();
+      const camera={yaw:angle[0],pitch:angle[1],aim:view.center,span:min(w,h)/view.scale,aspect:w/h};
+      return {strokes,view,low,camera,id};
+    }
+    function notify(text){
+      clearTimeout(notice);say(text);
+      notice=setTimeout(()=>{if(id&&done())say('Drag to turn it. Try a color or adjust the shape.')},3500);
+    }
+    $('lesson').onclick=choose;
+    $('open-guides').onclick=$('help-guides').onclick=e=>{e.currentTarget.closest('dialog').close();choose()};
+    $('choose-design').onclick=choose;
+    $('leave-design').onclick=()=>leave(false);
+    $('step-undo').onclick=()=>travel(false);
+    $('step-redo').onclick=()=>travel(true);
+    $('watch-step').onclick=()=>demo(false);
+    $('add-step').onclick=()=>demo(true);
+    $('save-design').onclick=()=>{stopDemo();exportFile()};
+    $('edit-design').onclick=()=>leave(true);
+    $('again').onclick=()=>{
+      redo=moves.slice().reverse();moves=[];build();focus();
+    };
+    window.addEventListener('blur',cancel);
+    window.addEventListener('pagehide',remember);
+    return {
+      get active(){return !!id},
+      init(){
+        if(isDesign(boot))start(boot);
+        else if(boot==='all'){address('');choose()}
+      },
+      resize,snapshot,notify,
+      redraw(){if(id)requestFrame()}
+    };
+  }
+  window.setupGuides=setup;
+})();
