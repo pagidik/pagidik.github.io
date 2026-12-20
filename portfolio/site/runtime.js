@@ -6,8 +6,8 @@
   function load(src) {
     if (!pending.has(src)) {
       const script = document.createElement('script');
-      // Parallel downloads with ordered execution for the sketch dependencies.
-      script.async = false;
+      // The atlas is independent. A slow 3D request must not hold it up.
+      script.async = true;
       script.src = src;
       const ready = new Promise((resolve, reject) => {
         script.onload = () => resolve();
@@ -25,18 +25,34 @@
   window.portfolioScript = load;
   window.ensurePortfolioEngine = () => load(engine);
 
-  // Load the two distinct chapter typefaces as the reader approaches them.
+  // Defer chapter fonts until the reader approaches or follows a direct link.
   function chapterFonts(id, href) {
+    let ready;
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = href;
-      document.head.append(link);
+      if (entry.isIntersecting) load();
     }, {rootMargin:'950px 0px'});
+    function load() {
+      if (ready) return ready;
+      observer.disconnect();
+      ready = new Promise(resolve => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.onload = link.onerror = () => resolve();
+        document.head.append(link);
+      });
+      return ready;
+    }
     observer.observe(document.getElementById(id));
+    return load;
   }
-  chapterFonts('about', 'portfolio/site/journal-fonts.css');
-  chapterFonts('after-hours', 'portfolio/drive/fonts.css');
+  const journal = chapterFonts('about', 'portfolio/site/journal-fonts.css');
+  const night = chapterFonts('after-hours', 'portfolio/drive/fonts.css');
+  function prepare(hash) {
+    if (hash === '#about' || hash === '#writing') journal();
+    if (hash === '#after-hours' || hash === '#contact') night();
+  }
+  prepare(location.hash);
+  document.addEventListener('click', event => prepare(event.target.closest('a')?.hash), true);
+  window.prepareReadingFonts = journal;
 })();

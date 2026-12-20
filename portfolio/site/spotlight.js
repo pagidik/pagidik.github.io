@@ -26,7 +26,7 @@
     const timer=setTimeout(()=>{status.textContent='Opening 3D view…'},160);
     loading=Promise.all([
       window.ensurePortfolioEngine(),
-      window.portfolioScript('portfolio/site/sketch.js?v=3')
+      window.portfolioScript('portfolio/site/sketch.js?v=4')
     ]).then(()=>{
       C=window.Curves;
       strokes=window.studies.koi.make();
@@ -43,6 +43,8 @@
       status.textContent='3D unavailable. Try again.';
       move=started=null;
       loading=null;
+      yaw=koi.yaw;pitch=koi.pitch;turnLabel(false);
+      delete canvas.dataset.angle;
       amount(total);
       play.title='Replay the koi drawing';
       play.setAttribute('aria-label',play.title);

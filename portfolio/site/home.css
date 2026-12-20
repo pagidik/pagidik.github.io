@@ -16,7 +16,6 @@
   --space:clamp(70px,6.4vw,104px);
   --accent:#aa3506;
   --curve:cubic-bezier(.18,.73,.18,1);
-  scroll-behavior:smooth;
   scroll-padding-top:calc(var(--bar) + 10px);}
 body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.65 Jakarta,Arial,sans-serif;letter-spacing:-.018em}
 h1,h2,h3,p,figure{margin:0}

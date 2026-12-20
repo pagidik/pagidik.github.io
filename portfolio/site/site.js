@@ -238,7 +238,26 @@
    mode(ui.arm);range.value=ui.mug;if(ctx)drawMug();
    all('[data-change]').forEach((b,i)=>{if((b.getAttribute('aria-pressed')==='true')!==ui.plate[i])b.click()});
    if(ui.plan)$('[data-view=plan]').click();
-   document.fonts.ready.then(()=>restore(ui.y));
+   // Fragment navigation can scroll again after pageshow on WebKit. Wait
+   // for the journal stylesheet, its fonts and the resulting layout before
+   // restoring the saved position. A reader's own input always takes priority.
+   const cancel=new AbortController(),href=location.href;
+   for(const type of ['wheel','pointerdown','touchstart','keydown','pagehide']){
+     window.addEventListener(type,()=>cancel.abort(),{once:true,passive:true,signal:cancel.signal});
+   }
+   const styles=window.prepareReadingFonts();
+   const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+   window.addEventListener('pageshow',async()=>{
+     await styles;
+     await paint();
+     await document.fonts.ready;
+     await paint();await paint();
+     if(!cancel.signal.aborted&&location.href===href){
+       window.scrollTo({top:ui.y,behavior:'instant'});
+       schedule();
+     }
+     cancel.abort();
+   },{once:true,signal:cancel.signal});
  }
  document.addEventListener('click',e=>{
    if(e.target.closest('a[href^="writing/"]')&&!e.ctrlKey&&!e.metaKey)remember();

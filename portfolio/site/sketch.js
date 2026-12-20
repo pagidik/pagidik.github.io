@@ -637,7 +637,7 @@
 'use strict';
 (() => {
   const {mesh,add,mul,dot,copies,clamp}=window.Curves;
-  const T=window.Room3D,doc=document;
+  const doc=document;
   const canvas=()=>doc.createElement('canvas');
   const tau=Math.PI*2;
   const size=(el,w,h)=>{
@@ -645,6 +645,9 @@
     if(el.height!==h)el.height=h;
   };
   function studio(surface){
+    // The sketch and engine can finish in either order, including on retry.
+    const T=window.Room3D;
+    if(!T)return;
     const context=surface.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
     if(!context)return;
     const renderer=new T.WebGLRenderer({canvas:surface,context,alpha:true,antialias:true});
