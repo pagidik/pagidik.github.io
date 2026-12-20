@@ -11,7 +11,7 @@ for (const file of ['sketches', 'chair', 'butterfly', 'designs']) {
     vm.runInNewContext(fs.readFileSync(path.join(root, file + '.js'), 'utf8'), { window });
 }
 
-const counts = { lamp: 3, flower: 1, butterfly: 3, chair: 3, vase: 3, koi: 4 };
+const counts = { lamp: 16, flower: 1, butterfly: 3, chair: 3, vase: 3, koi: 4 };
 const flatten = steps => steps.flatMap(step => step.strokes);
 
 async function check() {
@@ -23,15 +23,31 @@ async function check() {
         const steps = design.make();
         assert.equal(steps.length, counts[key], key);
         assert.equal(design.count, steps.length, key + ' advertised step count');
+        if (key === 'lamp') {
+            // A small gesture may only add the part it names. In particular
+            // the first ridge must exist before the user can repeat it.
+            const chapters = ['Base', 'Switch', 'Arm', 'Shade', 'Light'];
+            assert.deepEqual([...new Set(steps.map(step => step.chapter))], chapters);
+            const base = flatten(steps.slice(0, 3));
+            assert.ok(base.every(s => s.points.every(p => p[1] < -1.7)));
+            assert.ok(steps.slice(0, 12).every(step => step.strokes.length <= 5));
+            assert.equal(steps[11].strokes.length, 1);
+            assert.equal(steps[12].grow, 'repeat');
+            assert.equal(steps[12].strokes.length, 83);
+            assert.equal(steps.at(-1).strokes[0].ink, 'pearl');
+            assert.ok(steps.every(s => s.view && s.view.span > 0));
+        }
         const camera = C.camera(...design.from, [0, 0, 0], 1, 0, 0);
         for (const [i, step] of steps.entries()) {
             const label = key + ' step ' + (i + 1);
             assert.ok(step.title && step.hint && step.strokes.length, label);
-            const points = step.line.map(p => camera.project(p).slice(0, 2));
+            const v = step.view;
+            const frame = v ? C.camera(v.yaw, v.pitch, v.aim, 1 / v.span, 0, 0) : camera;
+            const points = step.line.map(p => frame.project(p).slice(0, 2));
             assert.ok(points.length >= 2 && points.flat().every(Number.isFinite), label);
             const distance = points.slice(1).reduce((sum, [x, y], j) =>
                 sum + Math.hypot(x - points[j][0], y - points[j][1]), 0);
-            assert.ok(distance > .1, label + ' has no traceable path');
+            assert.ok(distance > (v ? .22 : .1), label + ' has no traceable path');
             const adjust = steps.map((_, j) => ({ dx: +(i === j), dy: +(i === j) }));
             const changed = design.make(adjust);
             assert.notEqual(JSON.stringify(changed[i].strokes), JSON.stringify(step.strokes),
@@ -74,6 +90,6 @@ async function check() {
         assert.ok(indices.length && indices.length % 3 === 0);
         assert.ok(indices.every(i => i < meta.accessors[primitive.attributes.POSITION].count));
     }
-    console.log('PASS: 6 designs, 17 hand-responsive paths, 24 finishes, shape limits and editable GLBs.');
+    console.log('PASS: 6 designs, 30 hand-responsive paths, 24 finishes, shape limits and editable GLBs.');
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });

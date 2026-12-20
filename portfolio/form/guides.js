@@ -8,10 +8,10 @@
   const {abs,hypot,min,max,PI}=Math;
   const $=id=>document.getElementById(id);
   const tuning={
-    lamp:['Reach',1,'dx'],flower:['Petal lift',0,'dy'],butterfly:['Wingspan',1,'dx'],
+    lamp:['Reach',6,'dx'],flower:['Petal lift',0,'dy'],butterfly:['Wingspan',1,'dx'],
     chair:['Arm height',2,'dy'],vase:['Vase width',0,'dx'],koi:['Tail lift',2,'dy']
   };
-  const key='kp.loftbrush.guides.1';
+  const key='kp.loftbrush.guides.2';
   const distance=(a,b)=>hypot(a[0]-b[0],a[1]-b[1]);
   const boot=new URL(location.href).searchParams.get('guide');
   const isDesign=id=>Object.hasOwn(models,id)&&!!models[id].name;
@@ -35,6 +35,27 @@
     }
     const zoom=min((w-2*pad)/(r-l),(h-2*pad)/(b-t));
     return C.camera(yaw,pitch,plane.delta((l+r)/2,(t+b)/2,(n+f)/2),max(1,zoom),w,h);
+  }
+
+  function closeUp(part,w,h){
+    const {yaw,pitch,aim,span}=part.view;
+    const plane=C.camera(yaw,pitch,aim,1,0,0);
+    const pad=clamp(min(w,h)*.09,24,48);
+    let scale=min(w,h)/span;
+    for(const point of part.line){
+      const [x,y]=plane.project(point);
+      scale=min(scale,max(1,w/2-pad)/max(.01,abs(x)),max(1,h/2-pad)/max(.01,abs(y)));
+    }
+    return C.camera(yaw,pitch,aim,scale,w,h);
+  }
+  function glide(from,to,t){
+    const angle=c=>Math.atan2(c.front[0],c.front[2]);
+    const pitch=c=>Math.asin(clamp(c.front[1],-1,1));
+    const aim=C.between(from.center,to.center,t);
+    // Pull back a little when crossing the lamp so the eye can follow.
+    const distance=C.distance(from.center,to.center);
+    const span=mix(1/from.scale,1/to.scale,t)+distance*Math.sin(PI*t)*.7/min(to.width,to.height);
+    return C.camera(mix(angle(from),angle(to),t),mix(pitch(from),pitch(to),t),aim,1/span,to.width,to.height);
   }
 
   // Sample at equal screen distances so the guide tracks a finger around
@@ -94,6 +115,7 @@
     const cards=new Map(),saved=new Map();
     let id='',moves=[],redo=[],color=0,steps=[],strokes=[],angle,view,low;
     let w=0,h=0,box,samples,progress=fresh(),finger=null;
+    let bars=[],placed=[],lastGrowth=-1;
     let movie=null,raf=0,notice=0,dirty=false,labelBox;
     const done=()=>moves.length===steps.length;
     const current=()=>steps[moves.length];
@@ -108,7 +130,11 @@
       try{sessionStorage.setItem(key,JSON.stringify(Object.fromEntries(saved)))}catch{}
     }
     try{
-      const data=JSON.parse(sessionStorage.getItem(key))||{};
+      // Start the new lamp lesson at its foot, even for someone who has
+      // already tried the former three gestures. Keep the other projects.
+      const savedHere=sessionStorage.getItem(key);
+      const data=JSON.parse(savedHere||sessionStorage.getItem('kp.loftbrush.guides.1'))||{};
+      if(!savedHere)delete data.lamp;
       for(const k of Object.keys(models)){
         const s=data[k];
         if(!s||!Array.isArray(s.moves)||s.moves.length>models[k].count||
@@ -128,6 +154,7 @@
       else url.searchParams.delete('guide');
       if(url.href!==location.href)history.replaceState(history.state,'',url);
     }
+    const illustration=k=>'../portfolio/form/guide-'+k+'.webp'+(k==='lamp'?'?v=2':'');
     function choose(){
       if(id){stopDemo();remember()}
       for(const [k,model] of Object.entries(models)){
@@ -138,7 +165,7 @@
           card.dataset.guide=k;
           if(k==='flower')card.id='start-flower';
           const photo=document.createElement('img');
-          photo.src='../portfolio/form/guide-'+k+'.webp';
+          photo.src=illustration(k);
           photo.alt='';photo.width=480;photo.height=324;photo.draggable=false;
           const title=document.createElement('b'),label=document.createElement('small');
           title.textContent=model.name;
@@ -150,7 +177,7 @@
         }
         const {card,label,total}=cards.get(k);
         card.toggleAttribute('data-resume',!!(count||entry?.partial));
-        label.textContent=count===total?'View your design':count||entry?.partial?'Resume step '+(count+1)+' of '+total:total+(total===1?' step':' steps');
+        label.textContent=count===total?'View your design':count||entry?.partial?'Resume step '+(count+1)+' of '+total:total+(total===1?' step':k==='lamp'?' short strokes':' steps');
       }
       picker.showModal();picker.scrollTop=0;
     }
@@ -164,11 +191,12 @@
       $('workshop').hidden=board.hidden=false;
       board.toggleAttribute('data-touch',!!navigator.maxTouchPoints);
       $('design-name').textContent=models[id].name;
+      if(id==='lamp')$('part-map').querySelector('img').src=illustration(id);
       createFinishes();address(id);build(false,s?.partial);focus();
     }
     function clear(){
       clearTimeout(notice);cancelAnimationFrame(raf);raf=0;movie=null;
-      dirty=false;finger=null;resetWatch();
+      dirty=false;finger=null;resetWatch();board.removeAttribute('aria-busy');
     }
     function leave(keep){
       if(!id)return;
@@ -177,7 +205,8 @@
       $('workshop').hidden=board.hidden=ghost.hidden=true;
       incoming.hidden=true;ghost.width=incoming.width=board.width=1;
       delete document.body.dataset.guiding;
-      steps=[];strokes=[];samples=null;
+      document.body.removeAttribute('data-parts');
+      steps=[];strokes=[];placed=[];samples=null;
       restore(result);
     }
     function createFinishes(){
@@ -216,18 +245,36 @@
       strokes=steps.flatMap(s=>s.strokes);
       low=ground(strokes,id);dirty=false;
     }
-    function build(reveal=false,resume=null){
-      clear();progress=resume?{...resume}:fresh();geometry();
-      const ready=done(),model=models[id];
-      document.body.dataset.guiding=ready?'finish':'trace';
-      $('step-count').textContent=ready?'Complete':'Step '+(moves.length+1)+' of '+steps.length;
-      const bars=steps.map((_,i)=>{
+    function milestones(){
+      bars=steps.map((_,i)=>{
         const bar=document.createElement('i');
         if(i<moves.length)bar.style.setProperty('--fill','100%');
         if(i===moves.length)bar.className='active';
         return bar;
       });
-      $('milestones').replaceChildren(...bars);
+      const track=$('milestones'),chapters=!!current()?.chapter;
+      document.body.toggleAttribute('data-parts',chapters);
+      if(!chapters){track.replaceChildren(...bars);return}
+      const groups=new Map();
+      steps.forEach(({chapter},i)=>{
+        if(!groups.has(chapter)){
+          const group=document.createElement('div'),label=document.createElement('span');
+          label.textContent=chapter;
+          if(current().chapter===chapter)group.className='now';
+          group.append(label);groups.set(chapter,group);
+        }
+        groups.get(chapter).append(bars[i]);
+      });
+      track.replaceChildren(...groups.values());
+    }
+    function build(reveal=false,resume=null){
+      const previous=reveal&&!reduced.matches&&steps[0]?.view?view:null;
+      clear();progress=resume?{...resume}:fresh();geometry();
+      const ready=done(),model=models[id];
+      placed=ready?strokes:steps.slice(0,moves.length).flatMap(s=>s.strokes);
+      document.body.dataset.guiding=ready?'finish':'trace';
+      $('step-count').textContent=ready?'Complete':'Step '+(moves.length+1)+' of '+steps.length;
+      milestones();
       $('step-undo').disabled=!moves.length&&!progress.at;$('step-redo').disabled=!redo.length;
       $('trace-actions').hidden=ready;$('design-edit').hidden=!ready;
       ghost.hidden=incoming.hidden=ready;
@@ -241,14 +288,20 @@
       }else{
         angle=model.from.slice();
         $('step-title').textContent=current().title;
-        say(resume?'Continue from the orange dot.':moves.length?current().hint:'Drag the orange dot along the dashed line.');
+        say(resume?'Continue from the orange dot.':moves.length||current().view?current().hint:'Drag the orange dot along the dashed line.');
       }
       const turn=ready&&reveal&&!reduced.matches;
-      if(turn){
+      if(previous){
+        if(ready)angle=model.to.slice();
+        const next=current()?.view;
+        const change=next?C.distance(previous.center,next.aim)+abs(next.pitch-Math.asin(previous.front[1])):4;
+        movie={kind:'focus',from:previous,t:0,start:performance.now(),duration:change<.1?280:ready?1170:730};
+        board.setAttribute('aria-busy','true');
+      }else if(turn){
         angle=model.from.slice();
         movie={kind:'reveal',start:performance.now(),duration:980};
       }else if(ready&&reveal)angle=model.to.slice();
-      resize(true);remember();if(turn)requestFrame();
+      resize(true);remember();if(movie)requestFrame();
     }
 
     function resize(force=false){
@@ -264,25 +317,30 @@
     function render(){
       if(dirty)geometry();
       const dim=min(w,h);
-      view=frame(strokes,...angle,w,h,min(dim*.2,max(24,dim*(done()?.068:.092))));
-      view.grounded=grounded(id);
-      if(done()){
-        drawScene(view,strokes,low,false,!!(movie||finger));
+      const part=current(),target=part?.view?closeUp(part,w,h):
+        frame(strokes,...angle,w,h,min(dim*.2,max(24,dim*(done()?.068:.092))));
+      const moving=movie?.kind==='focus';
+      view=moving?glide(movie.from,target,movie.t):target;
+      view.grounded=grounded(id);view.closeUp=!!part?.view&&!moving;
+      ghost.hidden=incoming.hidden=moving||done();
+      if(moving||done()){
+        drawScene(view,done()?strokes:placed,low,false,!!(movie||finger));
         return;
       }
-      // A pale impression of the exact object stays underneath the pieces
-      // already completed. Never upload an overlay to the exported drawing.
-      drawScene(view,strokes,low,false);
+      // For a construction lesson, show only the next part in pale ink.
+      // The rest of the model is revealed as each part is built.
+      const withPart=placed.concat(part.strokes);
+      drawScene(view,part.view?withPart:strokes,low,false);
       ghost.width=canvas.width;ghost.height=canvas.height;
       ghost.getContext('2d').drawImage(canvas,0,0);
-      const placed=steps.slice(0,moves.length).flatMap(s=>s.strokes);
-      // Render the upcoming part once, in the same camera. Reveal it as
-      // the pen moves without rebuilding hundreds of meshes on every move.
-      if(moves.length<steps.length-1)drawScene(view,[...placed,...current().strokes],low,false);
-      incoming.width=canvas.width;incoming.height=canvas.height;
-      incoming.getContext('2d').drawImage(canvas,0,0);
+      if(part.grow==null){
+        if(!part.view&&moves.length<steps.length-1)drawScene(view,withPart,low,false);
+        incoming.width=canvas.width;incoming.height=canvas.height;
+        incoming.getContext('2d').drawImage(canvas,0,0);
+      }
       drawScene(view,placed,low,false);
-      samples=route(current().line,view);
+      lastGrowth=0;
+      samples=route(part.line,view);
       if(progress.reversed)samples.reverse();
       paint();
     }
@@ -316,11 +374,29 @@
       pen.beginPath();pen.roundRect(x-bw/2,y-bh/2,bw,bh,14);pen.fill();
       pen.textAlign='center';pen.textBaseline='middle';pen.fillStyle='white';pen.fillText(label,x,y+.2);
     }
+    function grow(index,end){
+      const step=current(),t=index/end;
+      if(step.grow==null){incoming.style.opacity=String(C.smooth(t));return}
+      incoming.style.opacity='0';
+      if(index===lastGrowth)return;
+      lastGrowth=index;
+      let next=[];
+      if(index&&step.grow==='repeat'){
+        const count=Math.ceil(step.strokes.length*t);
+        next=progress.reversed?step.strokes.slice(-count):step.strokes.slice(0,count);
+      }else if(index){
+        const stroke=step.strokes[step.grow],n=stroke.points.length;
+        const count=clamp(1+Math.round(t*(n-1)),2,n);
+        const points=progress.reversed?stroke.points.slice(-count):stroke.points.slice(0,count);
+        next=[{...stroke,points}];
+      }
+      drawScene(view,placed.concat(next),low,false,!!index);
+    }
     function paint(index=progress.at){
       const end=samples.length-1,here=samples[index],target=samples[end];
       const orange='#d84008',ink='#982905',white='#fffefa';
       pen.clearRect(0,0,w,h);labelBox=null;
-      incoming.style.opacity=String(C.smooth(index/end));
+      grow(index,end);
       pen.lineCap='round';pen.lineJoin='round';
       line(samples,0,end,white,8);
       line(samples,index,end,orange,3.6,[5,8]);
@@ -337,7 +413,7 @@
       dot(here,finger?20:17,'#e851162b');dot(here,12,white);dot(here,9.5,orange);
       dot(here,3.2,white);
       if(!finger&&!movie)tag(here,index?'Continue':'Start');
-      $('milestones').children[moves.length].style.setProperty('--fill',100*index/end+'%');
+      bars[moves.length].style.setProperty('--fill',100*index/end+'%');
     }
     function requestFrame(){
       if(!raf)raf=requestAnimationFrame(tick);
@@ -350,7 +426,14 @@
         return;
       }
       const t=clamp((now-movie.start)/movie.duration,0,1),v=C.smooth(t);
-      if(movie.kind==='reveal'){
+      if(movie.kind==='focus'){
+        if(t===1){
+          movie=null;board.removeAttribute('aria-busy');remember();
+        }else if(t<.24){
+          requestFrame();return;
+        }else movie.t=C.smooth((t-.24)/.76);
+        render();
+      }else if(movie.kind==='reveal'){
         const {from,to}=models[id];
         angle=[mix(from[0],to[0],v),mix(from[1],to[1],v)];
         if(t===1){movie=null;remember()}
@@ -374,13 +457,15 @@
     }
     function stopDemo(){
       if(!movie)return;
-      movie=null;resetWatch();
-      if(!done()){paint();say(current().hint)}
+      const moving=movie.kind==='focus';
+      movie=null;resetWatch();board.removeAttribute('aria-busy');
+      if(moving){render();remember()}
+      else if(!done()){paint();say(current().hint)}
       else {render();remember()}
     }
     function demo(add){
       if(finger||done()||movie?.kind==='add')return;
-      if(movie){stopDemo();if(!add)return}
+      if(movie){const watching=movie.kind==='watch';stopDemo();if(!add&&watching)return}
       if(add&&reduced.matches){advance(false);return}
       movie={kind:add?'add':'watch',start:performance.now(),duration:add?480:2000};
       if(add)$('add-step').disabled=true;
@@ -485,7 +570,7 @@
       board.removeAttribute('data-touch');
       const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
       if(k==='escape'){
-        if(finger)cancel();else if(movie)stopDemo();else leave(false);
+        if(finger)cancel();else if(movie&&movie.kind!=='focus')stopDemo();else leave(false);
       }else if(cmd&&(k==='z'||k==='y'))travel(k==='y'||e.shiftKey);
       else if(cmd&&k==='s'&&done())$('save-design').click();
       else if(e.target===board&&['enter',' '].includes(k)&&!done()){
@@ -510,6 +595,32 @@
       clearTimeout(notice);say(text);
       notice=setTimeout(()=>{if(id&&done())say('Drag to turn it. Try a color or adjust the shape.')},3500);
     }
+    // A close-up can hide where a fitting belongs. Show the actual lamp,
+    // with the same view as the finished design and its current path marked.
+    $('part-map').onclick=()=>{
+      if(done()||finger)return;
+      stopDemo();
+      const side=440,cam=frame(strokes,...models[id].to,side,side,40);
+      cam.grounded=true;
+      const out=drawScene(cam,strokes,low,false,false,null,true);
+      const ctx=$('reference').getContext('2d');
+      ctx.setTransform(2,0,0,2,0,0);
+      ctx.drawImage(out,0,0,side,side);
+      const points=current().line.map(p=>cam.project(p));
+      const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+      const x=min(...xs),y=min(...ys),w=max(...xs)-x,h=max(...ys)-y;
+      ctx.beginPath();
+      if(max(w,h)<36)ctx.arc(x+w/2,y+h/2,23,0,tau);
+      else for(const [x,y] of points)ctx.lineTo(x,y);
+      ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.lineWidth=9;ctx.strokeStyle='#fffefa';ctx.stroke();
+      ctx.lineWidth=4;ctx.strokeStyle='#d84008';ctx.stroke();
+      $('reference-name').textContent=current().title;
+      $('reference-note').textContent='The orange mark shows where this goes.';
+      render();
+      $('reference-panel').showModal();
+    };
+    $('return-part').onclick=()=>$('reference-panel').close();
     $('lesson').onclick=choose;
     $('open-guides').onclick=$('help-guides').onclick=e=>{e.currentTarget.closest('dialog').close();choose()};
     $('choose-design').onclick=choose;

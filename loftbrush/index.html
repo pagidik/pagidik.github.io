@@ -9,7 +9,7 @@
   <title>Loftbrush · A 3D sketchbook by Kishore Pagidi</title>
   <meta name="description" content="Draw a line in midair, bend it from another angle and take home a 3D model. An interactive sketchbook by Kishore Pagidi.">
   <link rel="icon" type="image/svg+xml" href="../portfolio/form/loftbrush.svg">
-  <link rel="stylesheet" href="../portfolio/form/studio.css?v=4">
+  <link rel="stylesheet" href="../portfolio/form/studio.css?v=5">
   <noscript>
     <style>
       header > :not(.identity), main > :not(#stage), #stage canvas { display:none !important }
@@ -21,13 +21,13 @@
   <link rel="preload" as="font" href="../portfolio/media/Plus.woff2" type="font/woff2" crossorigin>
   <script defer src="../portfolio/arm/arm.js?v=3"></script>
   <script defer src="../portfolio/form/curves.js?v=3"></script>
-  <script defer src="../portfolio/form/stage.js?v=4"></script>
+  <script defer src="../portfolio/form/stage.js?v=5"></script>
   <script defer src="../portfolio/form/sketches.js?v=2"></script>
   <script defer src="../portfolio/form/files.js?v=3"></script>
   <script defer src="../portfolio/form/chair.js?v=1"></script>
   <script defer src="../portfolio/form/butterfly.js?v=1"></script>
-  <script defer src="../portfolio/form/designs.js?v=1"></script>
-  <script defer src="../portfolio/form/guides.js?v=1"></script>
+  <script defer src="../portfolio/form/designs.js?v=2"></script>
+  <script defer src="../portfolio/form/guides.js?v=2"></script>
   <script defer src="../portfolio/form/studio.js?v=6"></script>
   <script defer src="../portfolio/site/project.js"></script>
   <meta property="og:type" content="website">
@@ -113,7 +113,12 @@
  <section id="workshop" aria-label="Guided design" hidden>
    <div class="walk-head">
      <button id="choose-design" aria-haspopup="dialog"><svg><use href="#back"/></svg>Designs</button>
-     <div class="walk-label"><b id="design-name"></b><span id="step-count"></span></div>
+     <div class="walk-project">
+       <button id="part-map" aria-haspopup="dialog" aria-label="See where this part goes on the lamp" title="See where this part goes">
+         <img alt="" width="43" height="43"><span aria-hidden="true">+</span>
+       </button>
+       <div class="walk-label"><b id="design-name"></b><span id="step-count"></span></div>
+     </div>
      <button id="leave-design" title="Return to your sketch"><span>Exit</span> <svg><use href="#cross"/></svg></button>
    </div>
    <div id="milestones" aria-hidden="true"></div>
@@ -179,6 +184,12 @@
     <button id="lift" aria-haspopup="dialog" title="Redraw depth"><svg><use href="#depth"/></svg>Depth</button>
  </div>
 </main>
+<dialog id="reference-panel" aria-labelledby="reference-name">
+ <h2 id="reference-name">Arc lamp</h2>
+ <p id="reference-note"></p>
+ <canvas id="reference" width="880" height="880" aria-label="Your current line on the finished lamp"></canvas>
+ <button id="return-part" class="primary">Keep drawing</button>
+</dialog>
 <dialog id="design-panel" aria-labelledby="design-label">
  <h2 id="design-label">Guided designs</h2>
  <p>Pick a design. Trace one line at a time to build it in 3D.</p>

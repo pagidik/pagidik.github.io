@@ -173,13 +173,16 @@
       doc.body.dataset.engine='webgl';
       gpu.addEventListener('webglcontextlost',()=>{fallback();redraw()},{once:true});
     }else fallback();
-    const cache=new WeakMap();
+    const cache=new WeakMap(),details=new WeakMap();
     function draw(view,strokes,low,grid,moving=false,draft=null,exporting=false){
       const items=strokes.map(s=>{
-        const current=cache.get(s);
+        // A small round fitting can span hundreds of pixels in a close-up.
+        // Only refine its cross-section while the camera is that close.
+        const fine=view.closeUp&&s.repeat===1&&s.points.length<110&&s.points.some(p=>p[3]*view.scale>26);
+        const bank=fine?details:cache,current=bank.get(s);
         if(current)return current;
-        const data=mesh(s,draft===s?8:(s.points.length*s.repeat>1000?12:16));
-        if(draft!==s)cache.set(s,data);
+        const data=mesh(s,draft===s?8:fine?48:(s.points.length*s.repeat>1000?12:16));
+        if(draft!==s)bank.set(s,data);
         return data;
       });
       const area=view.width*view.height;

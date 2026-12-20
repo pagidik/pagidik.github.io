@@ -573,3 +573,57 @@ body[data-guiding=finish] #trace:active{cursor:grabbing}
 @media(prefers-reduced-motion:reduce){
   #lesson,#design-list button,#workshop button{transition:none}
 }
+/* A longer project stays readable as a few small sections. */
+body[data-parts]{--guide-head:100px}
+body[data-parts] #template-model{z-index:1;opacity:.26;filter:none}
+body[data-parts] #incoming{z-index:2}
+body[data-parts] #trace{z-index:3}
+body[data-parts] .walk-head{padding-bottom:32px;border-bottom:0}
+body[data-parts] #milestones{
+  top:calc(var(--guide-head) - 31px);width:min(540px,94vw);gap:9px
+}
+body[data-parts] #milestones div{display:flex;flex:1;flex-wrap:wrap;gap:5px 2px}
+body[data-parts] #milestones span{width:100%;font-size:12px;color:#666861;text-align:center;font-weight:600}
+body[data-parts] #milestones .now span{color:#aa3100;font-weight:800}
+body[data-parts] #milestones i{height:3px}
+body[data-parts] #milestones .active:after{min-width:3px}
+@media(max-width:804px),(max-height:660px){
+  body[data-parts]{--guide-head:86px}
+  body[data-parts] #milestones{gap:6px}
+  body[data-parts] #milestones span{font-size:11px}
+}
+@media(max-height:470px){
+  body[data-parts]{--guide-head:44px}
+  body[data-parts] .walk-head{padding-bottom:0;border-bottom:1px solid var(--line)}
+  body[data-parts] #milestones{top:calc(var(--guide-head) - 2px);width:min(430px,62vw)}
+  body[data-parts] #milestones span{display:none}
+}
+.walk-project{display:flex;align-items:center;gap:10px}
+#part-map{display:none;position:relative}
+body[data-parts] #part-map{
+  display:flex;min-width:43px;width:43px;height:43px;min-height:43px;
+  background:#fffefa;border:1px solid var(--line);padding:0
+}
+#part-map img{width:95%;height:95%;object-fit:cover;border-radius:12px}
+#part-map span{
+  position:absolute;right:0;bottom:0;border-radius:50%;width:14px;height:14px;
+  background:var(--ink);color:#fffefa;line-height:14px;font-size:14px
+}
+#part-map:hover{border-color:var(--warm)}
+#reference-panel{width:min(458px,calc(100vw - 28px));text-align:center}
+#reference-panel h2{margin:0 24px 5px;font-size:clamp(20px,3vw,26px)}
+#reference-panel p{margin:0 0 10px;font-size:14px}
+#reference{display:block;width:min(100%,max(150px,100dvh - 235px));margin:0 auto 14px;border-radius:18px}
+#return-part{min-width:150px;min-height:45px}
+@media(max-height:470px){
+  body[data-parts] #part-map{min-width:35px;width:35px;min-height:35px;height:35px}
+  #part-map span{height:12px;width:12px;font-size:12px;line-height:11px}
+  #reference-panel{padding:11px 18px}
+  #reference-panel p{margin-bottom:5px}
+  #reference{width:min(100%,max(115px,100dvh - 156px));margin-bottom:7px}
+  #return-part{min-height:37px}
+}
+@media(max-width:347px){
+  body[data-parts] #part-map{min-width:36px;width:36px;min-height:36px;height:36px}
+  .walk-project{gap:7px}
+}
