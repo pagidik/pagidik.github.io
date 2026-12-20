@@ -9,10 +9,15 @@
 <meta name="description" content="A one-lap arcade racer by Kishore Pagidi. Slipstream behind eleven rivals to charge your boost on the coastal circuit.">
 <meta name="theme-color" content="#080f1c">
 <link rel="icon" href="portfolio/drive/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="portfolio/drive/race.css">
-<script defer src="portfolio/drive/three.js"></script>
-<script defer src="portfolio/drive/art.js"></script>
-<script defer src="portfolio/drive/race.js"></script>
+<link rel="preload" as="font" href="portfolio/drive/Anton.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="portfolio/drive/SpaceGrotesk.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="portfolio/drive/fonts.css">
+<link rel="stylesheet" href="portfolio/drive/race.css?v=2">
+<script async fetchpriority="low" src="portfolio/drive/three.js"></script>
+<script defer src="portfolio/drive/circuit.js?v=2"></script>
+<script defer src="portfolio/drive/sound.js?v=2"></script>
+<script defer src="portfolio/drive/art.js?v=2"></script>
+<script defer src="portfolio/drive/race.js?v=2"></script>
 <script defer src="portfolio/site/project.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kishore Pagidi">
@@ -31,6 +36,9 @@
   <symbol id="chevron" viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
   <symbol id="flash" viewBox="0 0 24 24"><path d="M12 1H20l-5.7 8.7H20L6.8 23l2.6-9H4z" fill="currentColor"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M21 12H4m8-8-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="reverse-path" viewBox="0 0 24 24"><path d="M8 5H17a5 5 0 0 1 0 10H3m5-5-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.3"/></symbol>
+  <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
   <symbol id="go" viewBox="0 0 24 24"><path d="M5 3v18l16-9z" fill="currentColor"/></symbol>
 </defs></svg>
 <main>
@@ -38,17 +46,22 @@
     <canvas id="road"></canvas><canvas id="cars"></canvas><canvas id="light"></canvas>
   </div>
   <section id="hud" aria-label="Live race" hidden>
-    <div class="position"><span class="label">Position</span><div><b id="pos">12</b> <span>/ 12</span></div></div>
+    <div class="position"><span class="label">Position</span><div><b id="pos">12</b> <span>/ 12</span></div><small id="gap"></small></div>
     <div class="lap">
-      <div class="label"><span>Lap 1 / 1</span><span id="timer">0:00.00</span></div>
+      <div class="label"><span id="route">Lap 1 / 1</span><span id="timer">0:00.00</span></div>
       <div class="trackbar"><i id="progress"></i></div>
     </div>
+    <div id="corner" hidden>
+      <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M7 28v-9a9 9 0 0 1 9-9h10m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linejoin="round"/></svg>
+      <div><strong id="bend"></strong><span id="advice"></span></div>
+    </div>
+    <button class="sound" type="button" aria-label="Engine sound" aria-pressed="false"><svg aria-hidden="true"><use href="#muted"/></svg></button>
     <button id="pause" type="button" title="Pause (P)" aria-label="Pause race"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h5v18H5zm9 0h5v18h-5z" fill="currentColor"/></svg></button>
     <canvas id="map" width="356" height="192" aria-label="Position on circuit"></canvas>
     <span id="hint" role="status" aria-live="polite"></span>
-    <div class="speed"><b id="velocity">0</b><span class="label">km/h</span></div>
+    <div class="speed"><b id="velocity">0</b><span class="label">km/h</span><span id="gear" class="label"></span></div>
     <div id="gauge">
-      <div class="label"><span><svg aria-hidden="true"><use href="#flash"/></svg>Boost</span><span id="fuel">65%</span></div>
+      <div class="label"><span><svg aria-hidden="true"><use href="#flash"/></svg>Boost</span><span id="fuel">52%</span></div>
       <div class="trackbar"><i id="charge"></i></div>
     </div>
     <div class="controls">
@@ -57,34 +70,36 @@
       <button type="button" data-action="brake" aria-label="Brake">Brake</button>
       <button type="button" data-action="boost" aria-label="Boost"><svg aria-hidden="true"><use href="#flash"/></svg>Boost</button>
     </div>
-    <div id="keyboard" class="label"><span>← → Steer</span><span>↓ Brake</span><span>Space Boost</span><span>P Pause</span></div>
+    <div id="keyboard" class="label"><span>← → Steer</span><span>↓ Brake</span><span>Space Boost</span><span>P Pause</span><span>M Sound</span></div>
   </section>
   <section id="panel" aria-labelledby="title">
     <picture id="poster">
-      <source media="(min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) and (min-width: 550px)" srcset="portfolio/drive/tablet.webp">
-      <source media="(max-aspect-ratio: 4/5)" srcset="portfolio/drive/portrait.webp">
-      <source media="(max-aspect-ratio: 69/50)" srcset="portfolio/drive/square.webp">
-      <img width="2560" height="1440" src="portfolio/drive/wide.webp" alt="" fetchpriority="high">
+      <source media="(min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) and (min-width: 550px)" srcset="portfolio/compact/drive-tablet-1490.webp">
+    <source media="(max-aspect-ratio: 4/5)" srcset="portfolio/compact/drive-portrait-800.webp 800w, portfolio/compact/drive-portrait-1170.webp 1170w" sizes="100vw">
+    <source media="(max-aspect-ratio: 69/50)" srcset="portfolio/compact/drive-square-1120.webp 1120w, portfolio/compact/drive-square-1740.webp 1740w" sizes="max(100vw, 1138px)">
+    <img src="portfolio/compact/drive-wide-1600.webp" srcset="portfolio/compact/drive-wide-1600.webp 1600w, portfolio/compact/drive-wide-2560.webp 2560w" sizes="max(100vw, 1138px)" alt="" width="2560" height="1440" fetchpriority="high">
     </picture>
     <div class="mast"><a id="home" href="index.html#after-hours" data-home=""><svg aria-hidden="true"><use href="#arrow"/></svg>Portfolio</a>
       <div class="label">Kishore Pagidi <i></i></div>
+      <button class="sound" type="button" aria-label="Engine sound" aria-pressed="false"><svg aria-hidden="true"><use href="#muted"/></svg><span>Sound off</span></button>
     </div>
     <div class="grid-copy">
       <p class="label" id="eyebrow">Coastal circuit &nbsp; / &nbsp; 1.32 km</p>
       <h1 id="title">Draftline</h1>
-      <p id="brief">One lap. Eleven rivals. Get behind a car to charge your boost, then pull out and pass.</p>
+      <p id="brief">Pass 11 cars in one lap. Follow closely to charge boost. Brake on red, then boost out of turns.</p>
       <div class="buttons">
         <button class="launch" type="button" id="start"><svg aria-hidden="true"><use href="#go"/></svg><span>Start race</span></button>
+        <button id="reverse" type="button"><svg aria-hidden="true"><use href="#reverse-path"/></svg><span>Race in reverse</span></button>
         <button id="restart" type="button" hidden>Restart</button>
-        <span id="auto" class="label">Auto throttle</span>
       </div>
       <div class="keyrow">
+        <span id="auto">Auto throttle</span>
         <span><kbd>←</kbd><kbd>→</kbd> Steer</span>
         <span><kbd>↓</kbd> Brake</span>
         <span><kbd>Space</kbd> Boost</span>
         <span><kbd>P</kbd> Pause</span>
       </div>
-      <p class="touch-help">Hold the arrows or drag to steer.</p>
+      <p class="touch-help">Auto throttle. Drag or tap to steer.</p>
       <p id="best" class="label" hidden></p>
       <noscript><p>Enable JavaScript to play this local race.</p></noscript>
     </div>

@@ -191,6 +191,36 @@ p.fine{font-size:var(--small);color:#5d5f56;line-height:1.5}
   .night .endlinks{gap:10px 16px}
   .night .endlinks>div{gap:15px}
 }
+
+/* Avoid laying out the entire portfolio for the first frame. Reserve each
+   chapter's usual content height and let the browser remember its real size.
+   Deep links, scroll restoration and print need the exact document geometry. */
+@media screen {
+  body:not(:has(:target),.restoring) :is(#work,#research,#about,#writing,#after-hours) {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto var(--reserve);
+  }
+  #work{--reserve:clamp(1340px,117vw,1830px)}
+  #research{--reserve:clamp(1490px,130vw,2070px)}
+  #about{--reserve:clamp(565px,53vw,830px)}
+  #writing{--reserve:clamp(695px,61vw,930px)}
+  #after-hours{--reserve:clamp(1130px,101vw,1650px)}
+}
+@media (max-width:960px){#after-hours{--reserve:1540px}}
+@media (max-width:790px){
+  #work{--reserve:1690px}
+  #research{--reserve:2250px}
+  #about{--reserve:955px}
+  #writing{--reserve:770px}
+  #after-hours{--reserve:1715px}
+}
+@media (max-width:620px){
+  #work{--reserve:2220px}
+  #research{--reserve:2950px}
+  #about{--reserve:915px}
+  #writing{--reserve:920px}
+  #after-hours{--reserve:calc(1520px + 137vw)}
+}
 @media(max-width:660px){
   .night .endlinks>div{width:100%;justify-content:flex-start}
   .night .endlinks>.summary-pdf{margin-right:auto}
@@ -509,7 +539,7 @@ dialog::backdrop{background:#111817a1;backdrop-filter:blur(6px)}
 .steps button{border-radius:4px;position:relative;aspect-ratio:1;min-height:40px}
 .steps button[aria-pressed=true]{outline:2px solid #d6480c;outline-offset:2px}
 .steps button:focus-visible{outline:3px solid #064bb5;outline-offset:2px}
-.steps span{display:block;inset:0;position:absolute;border-radius:4px;background:url(../media/exp1.png) 0 0 no-repeat;background-size:calc(2260 / 430 * 100%) auto;background-position:calc((var(--offset) + 1) / 1830 * 100%) 50%}
+.steps span{display:block;inset:0;position:absolute;border-radius:4px;background:url(../compact/trial-640.webp) 0 0 no-repeat;background-size:calc(2260 / 430 * 100%) auto;background-position:calc((var(--offset) + 1) / 1830 * 100%) 50%}
 .steps button:hover span{filter:brightness(1.09)}
 #still-note{font-size:14px;letter-spacing:-.015em;color:#494a44;margin-top:12px;line-height:1.4;min-height:2.8em;text-wrap:pretty}
 .lab-copy p{line-height:1.55}

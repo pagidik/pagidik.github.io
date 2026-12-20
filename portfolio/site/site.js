@@ -20,22 +20,27 @@
  });
  small.addEventListener('change',()=>menu(false));
  const anchors=links.map(a=>$(a.hash));
- let queued=false;
+ const night=$('#after-hours'),about=$('#about'),writing=$('#writing');
+ let queued=false,current=-1;
  function mark(){
    queued=false;
    const line=head.offsetHeight+8;
    const chapter=anchors.findIndex(el=>{const r=el.getBoundingClientRect();return r.top<=line&&r.bottom>line});
-   const tone=$('#after-hours').getBoundingClientRect().top<=line?'night':$('#about').getBoundingClientRect().top<=line&&$('#writing').getBoundingClientRect().top>line?'journal':'';
+   const tone=night.getBoundingClientRect().top<=line?'night':about.getBoundingClientRect().top<=line&&writing.getBoundingClientRect().top>line?'journal':'';
    if((head.dataset.tone||'')!==tone){
      if(tone)head.dataset.tone=tone;else delete head.dataset.tone;
      $('meta[name=theme-color]').content=({night:'#09101c',journal:'#0d3b30'})[tone]||'#f8f7f3';
    }
-   links.forEach((a,i)=>{if(i===chapter)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+   if(chapter!==current){
+     links[current]?.removeAttribute('aria-current');
+     links[chapter]?.setAttribute('aria-current','location');
+     current=chapter;
+   }
  }
  const schedule=()=>{if(!queued){queued=true;requestAnimationFrame(mark)}};
  window.addEventListener('scroll',schedule,{passive:true});
  new ResizeObserver(schedule).observe(document.body);
- mark();
+ if(scrollY||location.hash)schedule();
  const arm=$('studio-arm'),lift=$('#lift'),hint=$('.caption .drag'),modes=all('[data-mode]');
  const noGPU=()=>arm.dataset.engine==='poster';
  function armLabel(up=false){
@@ -116,8 +121,13 @@
    range.style.setProperty('--slide',range.value+'%');
    range.setAttribute('aria-valuetext',['Tall mug','Tall mug','Medium mug','Wide mug','Wide mug'][Math.round(f*4)]);
  }
- // Draw before the first paint, including full-page captures taken from the top.
- new ResizeObserver(drawMug).observe(paper);
+ // Defer the point cloud until its section approaches the viewport.
+ const mugObserver=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting)return;
+   mugObserver.disconnect();
+   new ResizeObserver(drawMug).observe(paper);
+ },{rootMargin:'500px 0px'});
+ mugObserver.observe(paper);
  range.addEventListener('input',drawMug);
 
  // One decimal place changes the allowed diameter range by a factor of ten.
@@ -153,43 +163,56 @@
  showStill(1);
  // Local atlas. No search query leaves the browser.
  const field=$('#query'),subject=$('#domain'),list=$('.entries');
- const norm=v=>v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[-‐‑–_]/g,' ');
- const labels={inspection:'Inspection',document:'Drawings',cross:'Synthesis'};
- const keywords=s=>/gd\s*&\s*t/i.test(s)?' tolerance tolerances dimensioning tolerancing geometric gd&t':'';
- const cards=window.visionAtlas.map(study=>{
-   const item=document.createElement('details');item.name='methods';
-   item.innerHTML='<summary><span><strong></strong><small></small></span><span class="meta"></span><svg aria-hidden="true"><use href="#plus"/></svg></summary><div class="entry-body"><h3></h3><p></p><p><b>Finding · </b></p><p><b>Limitation · </b></p><a class="plain" target="_blank" rel="noopener noreferrer"><span></span><svg aria-hidden="true"><use href="#ne"/></svg></a></div>';
-   const get=s=>item.querySelector(s);
-   get('strong').textContent=study.name;
-   get('small').textContent=study.task;
-   get('.meta').textContent=labels[study.domain]+' · '+study.year;
-   get('h3').textContent=study.title;
-   [study.summary,study.result,study.limitation].forEach((s,i)=>item.querySelectorAll('p')[i].append(s));
-   get('a span').textContent=study.kind==='study'?'Source · '+study.venue:'Read the survey';
-   get('a').href=study.url;
-   item.addEventListener('toggle',()=>{
-     if(!item.open)return;
-     const offset=item.getBoundingClientRect().top-$('#atlas .sheet-bar').getBoundingClientRect().bottom;
-     if(offset<0||item.getBoundingClientRect().bottom>$('#atlas').getBoundingClientRect().bottom)$('#atlas').scrollTop+=offset;
+ let filter,atlasLoading=false;
+ async function openAtlas(){
+   if(filter){filter();return}
+   if(atlasLoading)return;
+   atlasLoading=true;
+   $('#matched').textContent='Loading studies…';
+   try{
+     await window.portfolioScript('portfolio/site/atlas.js');
+   }catch{
+     $('#matched').textContent='Couldn’t load studies. Reopen to retry.';
+     return;
+   }finally{atlasLoading=false}
+   const norm=v=>v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[-‐‑–_]/g,' ');
+   const labels={inspection:'Inspection',document:'Drawings',cross:'Synthesis'};
+   const keywords=s=>/gd\s*&\s*t/i.test(s)?' tolerance tolerances dimensioning tolerancing geometric gd&t':'';
+   const cards=window.visionAtlas.map(study=>{
+     const item=document.createElement('details');item.name='methods';
+     item.innerHTML='<summary><span><strong></strong><small></small></span><span class="meta"></span><svg aria-hidden="true"><use href="#plus"/></svg></summary><div class="entry-body"><h3></h3><p></p><p><b>Finding · </b></p><p><b>Limitation · </b></p><a class="plain" target="_blank" rel="noopener noreferrer"><span></span><svg aria-hidden="true"><use href="#ne"/></svg></a></div>';
+     const get=s=>item.querySelector(s);
+     get('strong').textContent=study.name;
+     get('small').textContent=study.task;
+     get('.meta').textContent=labels[study.domain]+' · '+study.year;
+     get('h3').textContent=study.title;
+     [study.summary,study.result,study.limitation].forEach((s,i)=>item.querySelectorAll('p')[i].append(s));
+     get('a span').textContent=study.kind==='study'?'Source · '+study.venue:'Read the survey';
+     get('a').href=study.url;
+     item.addEventListener('toggle',()=>{
+       if(!item.open)return;
+       const offset=item.getBoundingClientRect().top-$('#atlas .sheet-bar').getBoundingClientRect().bottom;
+       if(offset<0||item.getBoundingClientRect().bottom>$('#atlas').getBoundingClientRect().bottom)$('#atlas').scrollTop+=offset;
+     });
+     list.append(item);
+     return {item,domain:study.domain,text:norm([keywords([study.task,study.title,study.summary].join(" ")),study.name,study.title,study.year,study.family,study.task,study.summary,study.result,study.limitation,study.venue,labels[study.domain]].join(' '))};
    });
-   list.append(item);
-   return {item,domain:study.domain,text:norm([keywords([study.task,study.title,study.summary].join(" ")),study.name,study.title,study.year,study.family,study.task,study.summary,study.result,study.limitation,study.venue,labels[study.domain]].join(' '))};
- });
- const empty=document.createElement('p');empty.textContent='No matches. Try “drawing”, “inspection” or a model name.';empty.className='empty';list.append(empty);
- function filter(){
-   const terms=norm(field.value).split(/\s+/).filter(Boolean);
-   let count=0;
-   for(const {item,domain,text} of cards){
-     item.hidden=(subject.value&&subject.value!==domain)||!terms.every(t=>text.includes(t));
-     if(!item.hidden)count++;else item.open=false;
+   const empty=document.createElement('p');empty.textContent='No matches. Try “drawing”, “inspection” or a model name.';empty.className='empty';list.append(empty);
+   filter=function(){
+     const terms=norm(field.value).split(/\s+/).filter(Boolean);
+     let count=0;
+     for(const {item,domain,text} of cards){
+       item.hidden=(subject.value&&subject.value!==domain)||!terms.every(t=>text.includes(t));
+       if(!item.hidden)count++;else item.open=false;
+     }
+     $('#matched').textContent=count+' of '+cards.length+' entries';
+     empty.hidden=count!==0;
+     $('.clear-query').hidden=!field.value&&!subject.value;
    }
-   $('#matched').textContent=count+' of '+cards.length+' entries';
-   empty.hidden=count!==0;
-   $('.clear-query').hidden=!field.value&&!subject.value;
+   field.oninput=subject.onchange=filter;
+   $('.clear-query').onclick=()=>{field.value=subject.value='';filter();field.focus({preventScroll:true})};
+   filter();
  }
- field.oninput=subject.onchange=filter;
- $('.clear-query').onclick=()=>{field.value=subject.value='';filter();field.focus({preventScroll:true})};
- filter();
  // The portfolio remains mounted under each project. Escape and Back return
  // to the same scroll position. The iframe is destroyed on close to stop audio and animation.
  const player=$('#player'),panels=all('.sheet');
@@ -201,7 +224,7 @@
  function remember(){
     const ui={y:scrollY,notes:all('.notes details[open]').map(el=>el.id),mug:range.value,
        plate:all('[data-change]').map(b=>b.getAttribute('aria-pressed')==='true'),
-       plan:$('#mount').dataset.view==='drawing',arm:arm.getAttribute('mode')};
+       plan:$('#mount button[data-view=plan]').getAttribute('aria-pressed')==='true',arm:arm.getAttribute('mode')};
     history.replaceState({...history.state,ui},'');
  }
  function restore(y){
@@ -210,6 +233,7 @@
  function restoreReading(){
    const ui=history.state?.ui;
    if(!ui)return;
+   document.body.classList.add('restoring');
    for(const el of all('.notes details'))el.open=ui.notes.includes(el.id);
    mode(ui.arm);range.value=ui.mug;if(ctx)drawMug();
    all('[data-change]').forEach((b,i)=>{if((b.getAttribute('aria-pressed')==='true')!==ui.plate[i])b.click()});
@@ -236,6 +260,7 @@
    if(demo){
      frame=document.createElement('iframe');
      player.dataset.project=id;
+     player.querySelector('.loading').textContent='Opening '+names[id]+'…';
      player.setAttribute('aria-label',names[id]);frame.title=names[id];
      frame.src=starts[id].href;frame.allow='fullscreen';
      if(id==='loftbrush'&&source?.closest('.hero')){
@@ -245,6 +270,13 @@
      player.append(frame);
    }
    open.showModal();open.scrollTop=0;
+   if(id==='atlas')openAtlas();
+   if(id==='arm-study'&&!arm.ready){
+     hint.lastChild.textContent='Opening model…';
+     window.ensurePortfolioEngine().catch(()=>{
+       hint.lastChild.textContent='Couldn’t load model. Reopen to retry.';
+     });
+   }
    if(frame)frame.focus({preventScroll:true});
    else open.querySelector('[data-close]').focus({preventScroll:true});
  }
@@ -279,7 +311,7 @@
    }
  }
  window.addEventListener('popstate',navigate);
- window.addEventListener('pageshow',()=>{filter();schedule()});
+ window.addEventListener('pageshow',()=>{filter?.();schedule()});
  all('[data-open],[data-demo]').forEach(a=>a.addEventListener('click',e=>{
     if(e.altKey||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
     e.preventDefault();go(a.dataset.open||a.dataset.demo,a);

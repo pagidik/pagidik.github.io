@@ -12,9 +12,12 @@ const home = text('index.html');
 const studio = text('loftbrush/index.html');
 
 async function check() {
-    // The plate needs this bundle even if the visitor never opens the robot.
+    // All three models share one URL, fetched only on intent on the home page.
     const shared = /<script[^>]*src="(?:\.\.\/)?(portfolio\/arm\/arm\.js[^"]*)"/;
-    const engine = home.match(shared)?.[1];
+    const engine = home.match(/data-engine="([^"]+)"/)?.[1];
+    assert.doesNotMatch(home, shared);
+    assert.match(home, /src="portfolio\/cad\/plate\.js/);
+    assert.doesNotMatch(home, /src="portfolio\/(?:form\/(?:curves|stage|sketches)|site\/(?:atlas|sketch))\.js/);
     assert.ok(engine);
     assert.equal(studio.match(shared)?.[1], engine);
     assert.match(home, /href="loftbrush\/" data-demo="loftbrush"/);
@@ -23,6 +26,9 @@ async function check() {
     assert.ok(!home.includes('Formwork') && !studio.includes('Formwork'));
 
     const koi = window.studies.koi;
+    const pose = text('portfolio/site/spotlight.js').match(/koi=\{yaw:([^,]+),pitch:([^}]+)\}/);
+    assert.equal(+pose[1], koi.yaw);
+    assert.equal(+pose[2], koi.pitch);
     const strokes = koi.make();
     assert.ok(home.includes('<span>' + strokes.length + ' strokes</span>'));
     const camera = { yaw: koi.yaw, pitch: koi.pitch, aim: [0, 0, 0], span: 10, aspect: 1.5 };

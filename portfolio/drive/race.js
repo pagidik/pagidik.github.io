@@ -1,82 +1,83 @@
 /* Draftline | One-lap coastal edition. Based on Kishore Pagidi's Draftline.
-   Each race is local. Only a personal best in seconds is retained in this browser. */
+   Each race is local. One personal best per route is retained in this browser. */
 (()=>{
 'use strict';
-const T=window.T, art=window.DraftArt;
+const art=window.DraftArt;
 const {clamp,mix,project,poly}=art;
 const $=selector=>document.querySelector(selector), by=id=>document.getElementById(id);
 const ui={};
-for(const name of ['stage','cars','road','light','map','hud','pos','timer','progress','pause','hint','velocity','fuel','charge','gauge','panel','title','brief','start','restart','auto','home','eyebrow','status','best'])ui[name]=by(name);
+for(const name of ['stage','cars','road','light','map','hud','pos','timer','progress','pause','hint','velocity','fuel','charge','gauge','panel','title','brief','start','restart','auto','home','eyebrow','status','best','route','corner','bend','advice','gear','gap','reverse'])ui[name]=by(name);
 
 const prefersReduced=matchMedia('(prefers-reduced-motion: reduce)');
-const colors=[0xf95634,0xffde59,0x33a8ff,0x39e58f,0xb46cff,0xff8b3d,0xf7f4e8,0xff5f9a,0x5ee0d8,0xa3e635,0xffc857,0x9ca3af];
-const names=['You','Rook','Vega','Knox','Mako','Bolt','Jett','Sable','Rex','Dash','Nyx','Ace'];
-const track={width:15,length:1320,curve:createCircuitCurve()};
-const dmax=track.width*.4, samples=[],startOffset=track.length*.005;
-
-// The same nine sections as the original game. Distances are measured along
-// the racing line, so view projection and the circuit locator agree on turns.
-function createCircuitCurve() {
- const curve=new T.CurvePath();
- const v=(x,z)=>new T.Vector3(x,0,z);
- curve.add(new T.LineCurve3(v(-68,-38),v(56,-38)));
- curve.add(new T.QuadraticBezierCurve3(v(56,-38),v(86,-34),v(86,-8)));
- curve.add(new T.LineCurve3(v(86,-8),v(75,20)));
- curve.add(new T.QuadraticBezierCurve3(v(75,20),v(58,45),v(20,42)));
- curve.add(new T.LineCurve3(v(20,42),v(-18,26)));
- curve.add(new T.QuadraticBezierCurve3(v(-18,26),v(-4,6),v(-36,2)));
- curve.add(new T.QuadraticBezierCurve3(v(-36,2),v(-72,0),v(-78,24)));
- curve.add(new T.LineCurve3(v(-78,24),v(-92,4)));
- curve.add(new T.QuadraticBezierCurve3(v(-92,4),v(-94,-28),v(-68,-38)));
- return curve
-}
-const mod=(x,m=track.length)=>(x%m+m)%m;
-const unit=track.length/track.curve.getLength();
-const raw=Array.from({length:track.length},(_,i)=>track.curve.getPointAt(mod(i+startOffset)/track.length));
-for(let i=0;i<track.length;i++){
- let x=0,z=0,n=0;
- for(let k=-18;k<=18;k++){
-  const p=raw[mod(i+k)],weight=19-Math.abs(k);
-  x+=p.x*weight;z+=p.z*weight;n+=weight
- }
- samples.push({x:x/n*unit,z:z/n*unit})
-}
-function point(s){
- const u=mod(s),a=Math.floor(u),p=samples[a],q=samples[mod(a+1)];
- return {x:mix(p.x,q.x,u-a),z:mix(p.z,q.z,u-a)}
-}
-function direction(s){
- const a=point(s-5),b=point(s+5);
- return Math.atan2(b.z-a.z,b.x-a.x)
-}
-function turn(s){
- const a=direction(s+14)-direction(s-9);
- return clamp(Math.atan2(Math.sin(a),Math.cos(a))*2.65,-1,1)
-}
-
-const cars=colors.map((color,i)=>({i,color,name:names[i],mesh:null}));
+let race=new DraftCircuit.Race(),{cars,you,track}=race;
+const {mod,dmax}=DraftCircuit;
+const point=s=>track.point(s),direction=s=>track.direction(s);
 const tapUntil=new Map();
-const you=cars[0], held=new Set(),touches=new Map(),actions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'brake',KeyS:'brake',ArrowUp:'boost',KeyW:'boost',Space:'boost'};
-let phase='grid',time=0,charge=.65,draft=false,firing=false,lock=false,bump=0,position=12,best=0,wind=0,frame=0,clock=0,drag=null;
-try{best=Number(localStorage.getItem('kp.draftline.coastal.best.1'))||0}catch{}
+const held=new Set(),touches=new Map(),actions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'brake',KeyS:'brake',ArrowUp:'boost',KeyW:'boost',Space:'boost'};
+let phase='grid',frame=0,clock=0,drag=null;
+const recordKey=()=>'kp.draftline.coastal.best.2.'+(track.reverse?'reverse':'forward');
+function record(){
+ try{
+   const t=Number(localStorage.getItem(recordKey()));
+   if(Number.isFinite(t)&&t>0)return t;
+ }catch{}
+ return 0;
+}
 function setText(node,txt){if(node.textContent!==String(txt))node.textContent=String(txt)}
 function format(t){
  const cs=Math.floor(t*100+.000001),pad=x=>String(x).padStart(2,'0');
  return Math.floor(cs/6000)+':'+pad(Math.floor(cs/100)%60)+'.'+pad(cs%100)
 }
-function field(){
- const lines=[0,0,-4.7,4.5,.2,-4.2,4.6,-.2,4.3,-4.6,.4,-4.5];
- for(const car of cars){
-  const i=car.i;
-  car.lane=car.line=lines[i];car.delta=0;car.speed=29;
-  car.s=i===0?0:13+(i-1)*7.65;car.end=0;
-  car.pace=41.1+i*.32+.56*Math.sin(i*3.48)
- }
- charge=.65;draft=firing=lock=false;time=bump=wind=0;position=12
+const soundButtons=[...document.querySelectorAll('.sound')];
+const AudioEngine=window.AudioContext||window.webkitAudioContext;
+function noAudio(){
+ for(const button of soundButtons)button.hidden=true;
+ document.querySelector('#keyboard span:last-child').hidden=true;
 }
+if(!AudioEngine)noAudio();
+let audio=null,sound=null,audible=false,sleepTimer=0;
+function silence(){
+ if(!sound)return;
+ sound.silence();
+ clearTimeout(sleepTimer);
+ sleepTimer=setTimeout(()=>audio.suspend().catch(()=>{}),180);
+}
+function reflectSound(){
+ for(const button of soundButtons){
+   button.setAttribute('aria-pressed',String(audible));
+   button.title=(audible?'Mute':'Enable')+' engine sound (M)';
+   button.querySelector('use').setAttribute('href',audible?'#speaker':'#muted');
+   const label=button.querySelector('span');
+   if(label)setText(label,audible?'Sound on':'Sound off');
+ }
+}
+function resumeSound(){
+ if(!audible)return;
+ clearTimeout(sleepTimer);
+ audio.resume().catch(()=>{audible=false;reflectSound()});
+}
+function toggleSound(){
+ if(!AudioEngine)return;
+ try{
+   if(!audio){
+     audio=new AudioEngine();
+     sound=DriveSound.build(audio);
+   }
+   audible=!audible;
+   if(audible&&phase==='running')resumeSound();else silence();
+   reflectSound();
+ }catch{
+   audible=false;
+   if(audio&&!sound){audio.close().catch(()=>{});audio=null}
+   noAudio();
+   setText(ui.status,'Audio unavailable. Racing in silence.');
+ }
+}
+for(const button of soundButtons)button.onclick=event=>{toggleSound();if(event.detail)button.blur()};
+reflectSound();
 function pushDown(action){
  if(!action)return false;
- if((tapUntil.get(action)||0)>time)return true;
+ if((tapUntil.get(action)||0)>race.time)return true;
  for(const code of held)if(actions[code]===action)return true;
  for(const item of touches.values())if(item.dataset.action===action)return true;
  return false
@@ -85,105 +86,53 @@ function clearInput(){
  held.clear();tapUntil.clear();for(const node of touches.values())node.removeAttribute('data-down');
  touches.clear();drag=null
 }
-function slide(car,amount){
- let next=clamp(car.lane+amount,-dmax,dmax);
- for(const other of cars){
-  if(other===car||Math.abs(other.s-car.s)>=5.28)continue;
-  if(other.lane>car.lane)next=Math.min(next,other.lane-2.56);
-  else next=Math.max(next,other.lane+2.56)
- }
- return clamp(next,-dmax,dmax)
-}
-function simulate(dt){
- time+=dt;bump=Math.max(0,bump-dt);
- const bend=turn(you.s),edge=Math.abs(you.lane)>5.78;
- const steering=Number(pushDown('right'))-Number(pushDown('left'));
- const brake=pushDown('brake'),needle=pushDown('boost')&&!brake;
- let target=steering*9.8;
- if(drag)target=clamp((drag.target-you.lane)*8,-11,11);
- // Auto throttle leaves both thumbs free to steer, brake and overtake.
- you.delta=mix(you.delta,target,Math.min(dt*16,1));
- const laneShift=you.delta-bend*(.66+Math.max(0,you.speed-45)*.015);
- const lane=slide(you,laneShift*dt);
- if(Math.abs(lane-you.lane)<.0001&&Math.abs(laneShift)>1)you.delta*=.7;
- you.lane=lane;
- draft=cars.some(c=>c!==you&&c.s-you.s>5&&c.s-you.s<31&&Math.abs(c.lane-you.lane)<1.53);
- if(!needle)lock=false;
- firing=needle&&charge>.002&&!lock;
- charge=clamp(charge+dt*(firing?-.25:draft?.224:.018),0,1);
- if(firing&&charge<.002)lock=true;
- wind=mix(wind,Number(firing),Math.min(1,dt*8));
- const pace=brake?17:45.9+(draft?2.8:0)+(firing?23.8:0)-(edge?9.5:0)-Math.abs(bend)*3;
- you.speed=mix(you.speed,pace,Math.min(dt*(brake?4.5:firing?2:1.48),1));
- for(let i=1;i<cars.length;i++){
-  const c=cars[i],curve=turn(c.s);
-  let line=c.line+Math.sin(time*.78+i*4.4)*.78-curve*.56;
-  const leader=cars.find(o=>o!==c&&o.s>c.s&&o.s-c.s<12&&Math.abs(o.lane-c.lane)<2.62);
-  if(leader)line+=c.lane>0?-3.6:3.6;
-  const from=c.lane;
-  c.lane=slide(c,clamp((line-from)*1.6,-4.1,4.1)*dt);
-  c.delta=(c.lane-from)/dt;
-  c.speed=mix(c.speed,c.pace-3.95*Math.abs(curve)+Math.cos(i*1.95+time*.61)*1.6,dt*1.34)
- }
- // Resolve front to back. A car can tuck in or pass on either side, but
- // cannot drive through the car ahead or force two side-by-side cars to overlap.
- const order=[...cars].sort((a,b)=>b.s-a.s);
- for(let i=0;i<order.length;i++){
-  const c=order[i];let next=c.s+c.speed*dt;
-  for(let k=0;k<i;k++){
-   const front=order[k];
-   if(Math.abs(front.lane-c.lane)>=2.54||front.s-next>5.28)continue;
-   if(c===you&&c.speed>front.speed+2.4)bump=.75;
-   c.speed=Math.min(c.speed,front.speed);next=front.s-5.28
-  }
-  if(next>=track.length&&!c.end)c.end=time-dt+(track.length-c.s)/Math.max(next-c.s,1e-9)*dt;
-  c.s=next
- }
- position=1+cars.filter(c=>c!==you&&(you.end?c.end&&c.end<you.end:c.s>you.s)).length;
- if(you.end)time=you.end
-}
-
-
 // Static sky and shoreline, a perspective ribbon of tarmac and a transparent
 // Three.js pass for all cars. The map and lighting use the same projection.
 const ctx=ui.road.getContext('2d',{alpha:false}),glow=ui.light.getContext('2d'),mini=ui.map.getContext('2d');
-let stage=null,loaded=false,sky=null,lens=null,mapBase=null,density=1,small=false;
-const sprites=new Image();sprites.src='portfolio/drive/cars.webp';
+let stage=null,loaded=false,sky=null,lens=null,mapBase=null,density=1,small=false,waiting=false;
+const sprites=new Image();
+sprites.onload=()=>{if(loaded&&!stage&&lens&&!waiting)draw()};
+if(!window.T)sprites.src='portfolio/drive/cars.webp';
 const cameraDistance=10.25;
 function prepare(){
  if(loaded)return;
  loaded=true;
  try{
-  if(!ui.cars.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'}))throw new Error('2D');
+  if(!window.T||!ui.cars.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'high-performance'}))throw new Error('2D');
   stage=art.modelStage(ui.cars);
   for(const car of cars){car.mesh=art.coupe(car.color,car===you);stage.scene.add(car.mesh)}
  } catch { useAtlas() }
  makeMap();
- measure()
 }
 function useAtlas(){
- stage=null;ui.cars.hidden=true
+ stage=null;ui.cars.hidden=true;
+ for(const car of cars)car.mesh=null;
+ if(!sprites.src)sprites.src='portfolio/drive/cars.webp'
 }
 ui.cars.addEventListener('webglcontextlost',evt=>{
  evt.preventDefault();useAtlas();
  if(phase==='running')pause();else if(loaded)draw()
 });
 function measure(){
- if(!loaded)return;
+ if(!loaded||waiting)return;
  const width=ui.stage.clientWidth||innerWidth,height=ui.stage.clientHeight||innerHeight;
  const ratio=Math.min(devicePixelRatio||1,1.8,Math.sqrt(1580000/(width*height)))*density;
  const w=Math.round(width*ratio),h=Math.round(height*ratio);
  if(w<=0||h<=0)return;
  small=w/h<.94;
  const f=Math.min(h*.96,w*1.11),cy=h*(small?.397:.371);
- lens={w,h,f,cy,cx:w*.5,alt:h*(small?.309:.355)*cameraDistance/f};
+ // Reserve the actual space taken up by the touch controls and safe area.
+ const top=ui.velocity.getBoundingClientRect().top;
+ const available=top?(top-12)*ratio:h*.81;
+ const lift=small?clamp((available-cy)*(cameraDistance-2.55)/cameraDistance,h*.235,h*.309):h*.355;
+ lens={w,h,f,cy,cx:w*.5,alt:lift*cameraDistance/f};
  ui.road.width=ui.light.width=w;
  ui.road.height=ui.light.height=h;
  sky=art.landscape(Math.ceil(w*1.32),h,cy,w*.8);
  if(stage)stage.resize(lens);
  draw()
 }
-const mapPoint=s=>{const p=point(s);return [184+p.x/unit*1.76,92+p.z/unit*1.76]};
+const mapPoint=s=>{const p=point(s);return [184+p.x/track.unit*1.76,92+p.z/track.unit*1.76]};
 function makeMap(){
  mapBase=art.canvas(356,192);
  const c=mapBase.getContext('2d');
@@ -192,7 +141,11 @@ function makeMap(){
  art.line(c,curve,'#0c1326ba',16);
  art.line(c,curve,'#ffe2ccca',5);
  const [x,y]=mapPoint(0);
- c.fillStyle='#fff5db';c.fillRect(x-2,y-11,4,22)
+ c.fillStyle='#fff5db';c.fillRect(x-2,y-11,4,22);
+ for(const bend of track.corners){
+   const [a,b]=mapPoint(bend.apex);
+   c.fillStyle=bend.speed<=120?'#ff7656':'#ffca79';c.fillRect(a-4,b-4,8,8);
+ }
 }
 function drawMap(){
  mini.clearRect(0,0,356,192);mini.drawImage(mapBase,0,0);
@@ -226,7 +179,31 @@ function ribbon(center,s){
   const px=lens.cx+c*k,py=lens.cy+lens.alt*k;
   rows.push({arc,z,xy:(u,y=0)=>[px+u*k,py-y*k]})
  }
- art.road(ctx,lens,rows);
+ art.road(ctx,lens,rows,false,track.curvature);
+ // Outside boards point toward the exit. Put them in road space so their
+ // separation and apparent speed change naturally as the driver approaches.
+ for(let i=track.corners.length-1;i>=0;i--){
+   const bend=track.corners[i],z=bend.apex-origin;
+   for(const offset of [19,3,-13,-50,-100]){
+     const d=z+offset;
+     if(d<7||d>156)continue;
+     const side=bend.side,arrow=offset>-50,k=lens.f/d;
+     const [x,y]=project(lens,center(d)-side*7.98,d,1.92);
+     if(x<-k*2||x>lens.w+2*k)continue;
+     const a=arrow?.82:1.05;
+     ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+     ctx.globalAlpha=clamp((156-d)/40,0,1);
+     ctx.fillStyle='#15172a';ctx.fillRect(-.07,.45,.14,.82);
+     ctx.fillStyle=arrow?'#ffb357':'#eee8d8';ctx.fillRect(-a,-.59,a*2,1.18);
+     if(arrow){
+       poly(ctx,[[-.61*side,-.59],[.08*side,-.59],[.68*side,0],[.08*side,.59],[-.61*side,.59],[-.01*side,0]],'#151625');
+     }else{
+       ctx.font='700 .89px Arial';ctx.textAlign='center';ctx.fillStyle='#151625';
+       ctx.fillText(-offset,0,.316);
+     }
+     ctx.restore();
+   }
+ }
  const finish=track.length-origin;
  if(finish>3.55&&finish<165){
   const lineAt=(u,d)=>project(lens,center(d)+u,d);
@@ -245,7 +222,8 @@ function drawFallback(c){
 function draw(){
  if(!lens)return;
  const {w,h}=lens,s=you.s,base=point(s),angle=direction(s),cs=Math.cos(angle),sn=Math.sin(angle);
- const follow=small?.83:.67;
+ const {wind}=race;
+ const follow=small?.84:.71;
  const center=z=>{
   const p=point(s+z-cameraDistance),cross=(p.z-base.z)*cs-(p.x-base.x)*sn;
   return cross*.91/(1+Math.abs(cross)*.008)-follow*you.lane
@@ -262,7 +240,8 @@ function draw(){
   c.yaw=-Math.atan((center(z+1)-center(z-1))*.5+clamp(c.delta*.017,-.18,.18));
   if(c.mesh){
    c.mesh.position.set(c.x,0,-z);c.mesh.rotation.y=c.yaw;
-   c.mesh.rotation.z=prefersReduced.matches?0:-c.delta*.004
+   c.mesh.rotation.z=prefersReduced.matches?0:-c.delta*.004+track.curvature(c.s)*.57;
+   c.mesh.rotation.x=prefersReduced.matches?0:c.braking?-.014:c===you?wind*.009:0
   }
   visible.push(c)
  }
@@ -272,7 +251,7 @@ function draw(){
   if(!stage)drawFallback(c)
  }
  if(stage)stage.render();
- for(const c of visible)if(c.z<86)art.lights(glow,lens,c.x,c.z,c.yaw,c===you?wind:0,c===you);
+ for(const c of visible)if(c.z<86)art.lights(glow,lens,c.x,c.z,c.yaw,c===you?wind:0,c===you,c.braking);
  if(wind>.035&&!prefersReduced.matches){
   glow.save();glow.globalAlpha=wind*.53;
   for(let i=0;i<16;i++){
@@ -282,30 +261,57 @@ function draw(){
   }
   glow.restore()
  }
- drawMap();
+ drawMap();instruments();
+}
+function instruments(){
+ const {position,time,charge,draft,firing,lock,bump,scrape,skid}=race;
+ const s=you.s;
  setText(ui.pos,position);setText(ui.velocity,Math.round(you.speed*3.6));
+ setText(ui.gear,'D'+DriveSound.gear(you.speed));
  setText(ui.timer,format(time));setText(ui.fuel,Math.round(charge*100)+'%');
  ui.progress.style.transform='scaleX('+Math.min(1,s/track.length)+')';
  ui.charge.style.transform='scaleX('+charge+')';ui.gauge.classList.toggle('hot',draft||firing);
+ const nearest=race.nearest();
+ if(nearest){
+   const metres=Math.round(Math.abs(nearest.s-s));
+   setText(ui.gap,!metres?'Alongside':position===1?'Lead '+metres+' m':nearest.name+' · '+metres+' m');
+ }
+ const cue=race.cue();
+ ui.corner.hidden=!cue;
+ if(cue){
+   const distance=Math.ceil(cue.distance/5)*5;
+   const danger=cue.slow&&cue.distance>1;
+   ui.corner.classList.toggle('left',cue.side<0);
+   ui.corner.classList.toggle('slow',danger);
+   setText(ui.bend,cue.name+(distance?' · '+distance+' m':''));
+   setText(ui.advice,(danger?'Brake · ':'')+cue.speed+' km/h');
+ }
  let note='';
- if(bump>0)note='Steer around the car';
- else if(Math.abs(you.lane)>5.8)note='Move in from the rail';
+ if(bump>0)note='Pull out to pass';
+ else if(scrape>0)note='Move off the rail';
+ else if(skid>.52)note='Sliding wide';
+ else if(cue?.slow)note=firing?'Release boost':'';
  else if(lock)note='Release boost';
  else if(firing)note='Boost';
- else if(draft)note=charge>.992?'Boost ready':'Slipstream  +';
+ else if(race.notice>0)note=race.announcement;
+ else if(s>track.length-95&&!cue?.slow)note='Final stretch';
+ else if(draft)note=charge>.992?(cue?'':'Boost ready'):'Drafting  +';
  else if(time<1.25)note='Go!';
- else if(you.s>track.length-130)note='Final stretch';
- setText(ui.hint,note)
+ setText(ui.hint,note);
+ if(audible&&phase==='running')sound.update(race);
 }
 
 // Race lifecycle. Freeze simulation on focus loss so changing tabs never
 // forfeits a race. Physics uses bounded substeps independent of display speed.
-let slow=0,deltaSmooth=.016;
+let slow=0,deltaSmooth=.016,accumulator=0;
+const step=.01;
 function tick(now){
  if(phase!=='running')return;
  const elapsed=Math.max(0,(now-clock)/1000);clock=now;
- const dt=Math.min(elapsed,.115),steps=Math.ceil(dt*100);
- for(let i=0;i<steps&&!you.end;i++)simulate(dt/steps);
+ accumulator+=Math.min(elapsed,.14);
+ const input={steer:Number(pushDown('right'))-Number(pushDown('left')),
+   boost:pushDown('boost'),brake:pushDown('brake'),target:drag?.target};
+ while(accumulator>=step&&!you.end){race.step(step,input);accumulator-=step}
  draw();
  if(you.end){finish();return}
  deltaSmooth=mix(deltaSmooth,elapsed,.08);
@@ -316,43 +322,87 @@ function tick(now){
  }
  frame=requestAnimationFrame(tick)
 }
-function run(reset=true){
+function startRoute(reverse){
+ if(waiting)return;
+ if(reverse!==track.reverse){
+   // Keep the GPU meshes, change only the course and race state.
+   track=DraftCircuit.track(reverse);
+   race.track=track;
+   if(loaded)makeMap();
+ }
+ setText(ui.route,reverse?'Reverse':'Lap 1 / 1');
+ setText(ui.reverse.querySelector('span'),reverse?'Race forward':'Race in reverse');
+ run(true);
+}
+async function run(reset=true){
+ if(waiting)return;
  clearInput();
- if(reset)field();
+ if(reset)race.reset();
+ const first=!loaded;
+ if(first)prepare();
+ // Early taps on slow connections must not start an invisible race.
+ if(!stage&&!sprites.naturalWidth){
+   waiting=true;
+   ui.start.disabled=ui.reverse.disabled=ui.restart.disabled=true;
+   const label=ui.start.querySelector('span'),old=label.textContent;
+   setText(label,'Loading cars…');
+   try{
+     if(sprites.complete)sprites.src='portfolio/drive/cars.webp';
+     await sprites.decode();
+   }catch{
+     setText(ui.brief,'The cars couldn’t load. Check your connection and try again.');
+     return;
+   }finally{
+     waiting=false;
+     ui.start.disabled=ui.reverse.disabled=ui.restart.disabled=false;
+     setText(label,old);
+   }
+ }
+ if(first&&document.hidden)return;
  phase='running';document.body.dataset.state=phase;
  ui.hud.hidden=false;ui.panel.hidden=true;
  ui.title.textContent='Draftline';
- prepare();draw();clock=performance.now();
+ resumeSound();
+ if(!lens||first||(small&&!reset))measure();else draw();
+ clock=performance.now();accumulator=0;
  setText(ui.status,reset?'Race started. Last of twelve cars.':'Race resumed.');
  cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)
 }
 function showPanel(state,heading,eyebrow,brief,button){
  phase=state;document.body.dataset.state=phase;
- cancelAnimationFrame(frame);clearInput();
+ cancelAnimationFrame(frame);clearInput();silence();
  ui.panel.hidden=false;ui.panel.scrollTop=0;ui.hud.hidden=true;
  setText(ui.title,heading);setText(ui.eyebrow,eyebrow);setText(ui.brief,brief);
  setText(ui.start.querySelector('span'),button);
- ui.restart.hidden=phase!=='paused';ui.auto.hidden=phase==='paused';
+ ui.restart.hidden=phase!=='paused';ui.reverse.hidden=phase==='paused';
  ui.best.hidden=phase!=='done';
  setText(ui.status,heading+'. '+eyebrow);
  ui.start.focus({preventScroll:true})
 }
 function pause(){
  if(phase!=='running')return;
- showPanel('paused','Paused','Position '+position+' / 12  ·  '+format(time),'Stay close behind another car to charge your boost. Steer into an open lane before you use it.','Resume')
+ showPanel('paused','Paused','Position '+race.position+' / 12  ·  '+format(race.time),
+   'Watch for the amber turn signs. Brake when they turn red. Accelerate out with boost once the road opens up.','Resume')
 }
 function finish(){
- const record=best===0||best>time;
- if(record){
-  best=time;
-  try{localStorage.setItem('kp.draftline.coastal.best.1',String(best))}catch{}
- }
- setText(ui.best,(record?'New best   ':'Personal best   ')+format(best));
- const last=position===12,won=position===1;
+ const {time,position,contacts,topSpeed,towTime,wide,boostTime}=race;
+ const best=record(),improved=!best||time<best;
+ if(improved)try{localStorage.setItem(recordKey(),String(time))}catch{}
+ const won=position===1;
  const place=position+(['th','st','nd','rd'][position>10?0:position]||'th');
- const next=won?'You passed all eleven rivals. Can you beat your time?':last?'Build up boost behind the yellow car, then steer into an open lane.':'You passed '+(12-position)+' of 11 rivals. Get close behind the next car to recharge.';
- showPanel('done',won?'You win':place+' place','Finished  ·  '+format(time),next,'Race again')
+ const leader=cars.filter(c=>c!==you&&c.end).sort((a,b)=>a.end-b.end)[0];
+ const recap=won?(contacts===0?'Clean win. ':'All eleven passed. '):
+   (leader?'You finished '+(time-leader.end).toFixed(2)+'s behind '+leader.name+'. ':'');
+ const tip=won?'Race the other direction or beat your time.':
+   boostTime<1.1?'Pull out of the slipstream and boost down the straight.':
+   wide>=2?'Brake when the turn sign goes red to hold your line.':
+   contacts>2?'Pass before you reach the bumper. Contact costs speed.':
+   towTime<3?'Stay in a rival’s wake to refill your boost.':
+   'Save a burst of boost for the last corner exit.';
+ setText(ui.best,(improved?'New best ':'Best ')+format(improved?time:best)+'   /   '+Math.round(topSpeed*3.6)+' km/h   /   '+(contacts?contacts+' contact'+(contacts>1?'s':''):'Clean lap'));
+ showPanel('done',won?'You win':place+' place',(track.reverse?'Reverse':'Coastal circuit')+'  ·  '+format(time),recap+tip,'Race again')
 }
+ui.reverse.addEventListener('click',()=>startRoute(!track.reverse));
 ui.start.addEventListener('click',()=>run(phase!=='paused'));
 ui.restart.addEventListener('click',()=>run(true));
 ui.pause.addEventListener('click',pause);
@@ -362,6 +412,7 @@ window.addEventListener('pagehide',pause);
 window.addEventListener('resize',measure);
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.code==='KeyM'){if(!e.repeat)toggleSound();e.preventDefault();return}
  if(e.code==='KeyP'||e.code==='Escape'){
   if(!e.repeat){if(phase==='running')pause();else if(phase==='paused')run(false)}
   e.preventDefault();return
@@ -373,7 +424,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.code==='KeyR'&&!e.repeat){e.preventDefault();run(true);return}
  if(actions[e.code]){
-  if(e.code==='Space'&&e.target===ui.pause)return;
+  if(e.code==='Space'&&e.target.closest('button'))return;
   e.preventDefault();held.add(e.code)
  }
 });
@@ -387,7 +438,7 @@ for(const node of document.querySelectorAll('[data-action]')){
   if(phase!=='running'||e.button!==0)return;
   e.preventDefault();node.setPointerCapture(e.pointerId);touches.set(e.pointerId,node);
   // A fast tap can begin and end between animation frames.
-  tapUntil.set(node.dataset.action,time+.115);
+  tapUntil.set(node.dataset.action,race.time+.115);
   node.setAttribute('data-down','')
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture'])node.addEventListener(event,release);
@@ -403,5 +454,4 @@ control.addEventListener('pointermove',e=>{
  if(drag&&drag.id===e.pointerId)drag.target=clamp(drag.start+(e.clientX-drag.anchor)*16/innerWidth,-dmax,dmax)
 });
 for(const name of ['pointerup','pointercancel','lostpointercapture'])control.addEventListener(name,e=>{if(drag&&drag.id===e.pointerId)drag=null});
-field();
 })();

@@ -24,23 +24,19 @@
   <link rel="icon" href="portfolio/site/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="portfolio/media/Syne.woff2" type="font/woff2" crossorigin>
   <link rel="preload" as="font" href="portfolio/media/Plus.woff2" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="portfolio/form/cover.webp" fetchpriority="high">
-  <link rel="stylesheet" href="portfolio/site/site.css">
+  <link rel="preload" as="image" href="portfolio/compact/koi-740.webp" imagesrcset="portfolio/compact/koi-444.webp 444w, portfolio/compact/koi-740.webp 740w, portfolio/compact/koi-1110.webp 1110w, portfolio/form/cover.webp 1480w" imagesizes="(max-width:380px) 90vw, (max-width:790px) min(89vw, 630px), (max-width:1160px) 48vw, (max-width:1300px) 47vw, 740px" fetchpriority="high">
+  <link rel="stylesheet" href="portfolio/site/home.css?v=3">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Kishore Reddy Pagidi","alternateName":"Kishore Pagidi","url":"https://kishorepagidi.com/","jobTitle":"AI Product Manager","image":"https://kishorepagidi.com/images/assets-website/8.jpg","worksFor":{"@type":"Organization","name":"SOLIDWORKS","parentOrganization":{"@type":"Organization","name":"Dassault Systèmes"}},"alumniOf":{"@type":"CollegeOrUniversity","name":"Northeastern University"},"sameAs":["https://github.com/pagidik","https://www.linkedin.com/in/kishore005/","https://medium.com/@kishorereddy097","https://scholar.google.com/citations?user=HM4-fvoAAAAJ"]}
   </script>
-  <link rel="stylesheet" href="portfolio/journal/journal.css">
-  <link rel="stylesheet" href="portfolio/drive/site.css">
-  <link rel="stylesheet" href="portfolio/site/chapters.css">
-  <script src="portfolio/site/atlas.js" defer></script>
-  <link rel="stylesheet" href="portfolio/exhibits/shelf.css">
-  <link rel="stylesheet" href="portfolio/site/spotlight.css">
-  <script src="portfolio/arm/arm.js?v=2" defer></script>
-  <script src="portfolio/site/site.js?v=2" defer></script>
-  <script src="portfolio/form/curves.js?v=2" defer></script>
-  <script src="portfolio/form/stage.js?v=2" defer></script>
-  <script src="portfolio/form/sketches.js?v=2" defer></script>
-  <script src="portfolio/site/spotlight.js" defer></script>
+  <noscript>
+    <link rel="stylesheet" href="portfolio/site/journal-fonts.css">
+    <link rel="stylesheet" href="portfolio/drive/fonts.css">
+  </noscript>
+  <script src="portfolio/site/runtime.js?v=3" data-engine="portfolio/arm/arm.js?v=3" defer></script>
+  <script src="portfolio/cad/plate.js?v=3" defer></script>
+  <script src="portfolio/site/site.js?v=3" defer></script>
+  <script src="portfolio/site/spotlight.js?v=3" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to main content</a>
@@ -102,9 +98,10 @@
         <span class="meta">3D sketchbook</span>
       </figcaption>
       <div class="sketch-view">
-        <img src="portfolio/form/cover.webp" width="1480" height="900" alt="An orange and ivory koi made from sweeping 3D brushstrokes." fetchpriority="high">
+        <img src="portfolio/compact/koi-740.webp" srcset="portfolio/compact/koi-444.webp 444w, portfolio/compact/koi-740.webp 740w, portfolio/compact/koi-1110.webp 1110w, portfolio/form/cover.webp 1480w" sizes="(max-width:380px) 90vw, (max-width:790px) min(89vw, 630px), (max-width:1160px) 48vw, (max-width:1300px) 47vw, 740px" width="1480" height="900" alt="An orange and ivory koi made from sweeping 3D brushstrokes." fetchpriority="high">
         <canvas aria-hidden="true"></canvas>
         <canvas id="koi" role="button" aria-label="Open Loftbrush. Drag the koi or use the arrow keys to turn it. Press Home to reset." title="Open this view in Loftbrush" hidden></canvas>
+        <span class="sketch-status" role="status"></span>
       </div>
       <div class="sketch-controls" hidden>
         <button type="button" class="sketch-play" aria-label="Replay the koi drawing" title="Replay the koi drawing"><svg aria-hidden="true"><use href="#play"/></svg></button>
@@ -163,7 +160,7 @@
         <div class="inside">
           <div><p>Two engineers can look at the same part and choose different views. I work on AI that turns a 3D model into a first draft. The engineer can edit the views, dimensions and notes before the drawing goes to the shop floor.</p>
           <a class="plain" href="writing/skip-the-blank-sheet.html">Read my SOLIDWORKS article<svg aria-hidden="true"><use href="#forward"/></svg></a></div>
-          <img loading="lazy" width="800" height="450" src="portfolio/writing/crosssectionviewsgdblogaug2225.png" alt="Section and detail views in a generated SOLIDWORKS drawing">
+          <img loading="lazy" width="800" height="450" src="portfolio/compact/section-800.webp" alt="Section and detail views in a generated SOLIDWORKS drawing">
         </div>
       </details>
       <details id="roadmap">
@@ -181,7 +178,7 @@
       <div class="exhibits">
         <a class="feature" data-demo="fit" href="Check-fit.html">
           <div class="ex-art fit-art">
-            <img src="portfolio/exhibits/fit-cover.webp" width="1200" height="710" loading="lazy" alt="Three machined plates with the same top outline and different recess depths">
+            <img src="portfolio/compact/fit-680.webp" srcset="portfolio/compact/fit-320.webp 320w, portfolio/compact/fit-680.webp 680w, portfolio/exhibits/fit-cover.webp 1200w" sizes="auto, (max-width:760px) min(89vw, 630px), min(45vw, 650px)" width="1200" height="710" loading="lazy" alt="Three machined plates with the same top outline and different recess depths">
           </div>
           <div class="feature-copy"><p class="kicker">CAD verification · Sample case</p>
             <h4>Looks right. Does it fit?</h4>
@@ -267,7 +264,7 @@
           </div>
         </a>
         <a class="feature" id="road-case" data-demo="road" href="Roadlab.html">
-          <div class="ex-art road-art"><img src="portfolio/exhibits/scan.jpg" loading="lazy" width="600" height="224" alt="A recorded LiDAR map of city blocks in green and violet"><span class="ex-tag">NUANCE &nbsp; / &nbsp; LiDAR</span><span class="replay"><svg aria-hidden="true"><use href="#play"/></svg> Replay drive</span></div>
+          <div class="ex-art road-art"><img src="portfolio/compact/scan-600.webp" loading="lazy" width="600" height="224" alt="A recorded LiDAR map of city blocks in green and violet"><span class="ex-tag">NUANCE &nbsp; / &nbsp; LiDAR</span><span class="replay"><svg aria-hidden="true"><use href="#play"/></svg> Replay drive</span></div>
           <div class="feature-copy"><p class="kicker">Northeastern · Mapping &amp; 3D detection</p>
             <h3>A street in laser points.</h3>
             <p>We drove Northeastern’s research car through the city. I aligned the scans to build a map. Replay the drive, then inspect my team’s object detector on a separate dataset.</p>
@@ -309,7 +306,7 @@
           <div class="bio-links"><button type="button" class="cover-action" data-open="speaking" aria-haspopup="dialog">Talks &amp; webinars<svg aria-hidden="true"><use href="#forward"/></svg></button><a class="cover-alt" href="assets/Kishore_Resume.pdf" target="_blank" rel="noopener noreferrer">Résumé (PDF)<svg aria-hidden="true"><use href="#ne"/></svg></a></div>
         </div>
         <div class="keepsake">
-        <figure class="print"><div class="picture"><img src="portfolio/media/portrait.webp" alt="Kishore Pagidi" width="1122" height="1402" loading="lazy"></div></figure>
+        <figure class="print"><div class="picture"><img src="portfolio/compact/portrait-864.webp" srcset="portfolio/compact/portrait-432.webp 432w, portfolio/compact/portrait-864.webp 864w, portfolio/compact/portrait-1122.webp 1122w" sizes="auto, (max-width:790px) min(66vw, 360px), min(33vw, 432px)" alt="Kishore Pagidi" width="1122" height="1402" loading="lazy"></div></figure>
 <button class="badge" type="button" data-open="speaking" aria-haspopup="dialog" aria-label="View my talks at 3DEXPERIENCE World">
           <span class="pass-face"><span class="pass-head"><svg aria-hidden="true"><use href="#bloom"/></svg> Speaker &nbsp; / &nbsp; 2025–26</span>
             <span class="pass-title">3DEXPERIENCE<br>World</span>
@@ -404,10 +401,10 @@
   <section class="night" id="after-hours" aria-labelledby="after-title">
     <div class="race-cover">
       <picture class="scene">
-    <source media="(min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) and (min-width: 550px)" srcset="portfolio/drive/tablet.webp">
-    <source media="(max-aspect-ratio: 4/5)" srcset="portfolio/drive/portrait.webp">
-    <source media="(max-aspect-ratio: 69/50)" srcset="portfolio/drive/square.webp">
-    <img src="portfolio/drive/wide.webp" alt="A red coupe on the coastal road at sunset in Draftline" width="2560" height="1440" loading="lazy">
+    <source media="(min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) and (min-width: 550px)" srcset="portfolio/compact/drive-tablet-1490.webp">
+    <source media="(max-aspect-ratio: 4/5)" srcset="portfolio/compact/drive-portrait-800.webp 800w, portfolio/compact/drive-portrait-1170.webp 1170w" sizes="100vw">
+    <source media="(max-aspect-ratio: 69/50)" srcset="portfolio/compact/drive-square-1120.webp 1120w, portfolio/compact/drive-square-1740.webp 1740w" sizes="max(100vw, 1138px)">
+    <img src="portfolio/compact/drive-wide-1600.webp" srcset="portfolio/compact/drive-wide-1600.webp 1600w, portfolio/compact/drive-wide-2560.webp 2560w" sizes="max(100vw, 1138px)" alt="A red coupe on the coastal road at sunset in Draftline" width="2560" height="1440" loading="lazy">
   </picture>
       <div class="shell hero-shell">
         <div class="night-copy">
@@ -424,17 +421,17 @@
     </div>
     <div class="shell side" id="playground">
       <a class="toy" data-open="loftbrush" href="loftbrush/">
-        <div class="toy-art form"><img alt="An orange koi drawn with sweeping three-dimensional strokes" src="portfolio/form/cover.webp" width="1480" height="900" loading="lazy"></div>
+        <div class="toy-art form"><img alt="An orange koi drawn with sweeping three-dimensional strokes" src="portfolio/compact/koi-740.webp" srcset="portfolio/compact/koi-444.webp 444w, portfolio/compact/koi-740.webp 740w, portfolio/compact/koi-1110.webp 1110w, portfolio/form/cover.webp 1480w" sizes="(max-width:380px) 90vw, (max-width:790px) min(89vw, 630px), (max-width:1160px) 48vw, (max-width:1300px) 47vw, 740px" width="1480" height="900" loading="lazy"></div>
         <div><p class="eyebrow">3D sketchbook</p><h3>Loftbrush <svg aria-hidden="true"><use href="#ne"/></svg></h3>
         <p>Draw in midair. Wind a spring with one stroke, reshape a koi or export your own 3D model.</p></div>
       </a>
 <a class="toy" data-demo="sidequest" href="Sidequest.html">
-        <div class="toy-art village-art"><img alt="" src="portfolio/exhibits/village-cover.webp" width="1200" height="800" loading="lazy"></div>
+        <div class="toy-art village-art"><img alt="" src="portfolio/compact/village-800.webp" srcset="portfolio/compact/village-448.webp 448w, portfolio/compact/village-800.webp 800w, portfolio/exhibits/village-cover.webp 1200w" sizes="auto, (max-width:620px) 89vw, (max-width:960px) 42vw, min(28vw, 424px)" width="1200" height="800" loading="lazy"></div>
         <div><p class="eyebrow">3D game · Sample scene</p><h3>Sidequest <svg aria-hidden="true"><use href="#ne"/></svg></h3>
         <p>Small things you do in real life bring a café back to life. Rebuild the terrace and light it up at dusk.</p></div>
       </a>
       <a class="toy" data-demo="clover" href="Clover.html">
-        <div class="toy-art garden-art"><img alt="" src="portfolio/exhibits/hands3.jpg" width="941" height="941" loading="lazy"></div>
+        <div class="toy-art garden-art"><img alt="" src="portfolio/compact/hands-448.webp" srcset="portfolio/compact/hands-448.webp 448w, portfolio/compact/hands-941.webp 941w" sizes="auto, (max-width:620px) 89vw, (max-width:960px) 42vw, min(28vw, 424px)" width="941" height="941" loading="lazy"></div>
         <div><p class="eyebrow">Care planner · Sample garden</p><h3>Clover Pocket <svg aria-hidden="true"><use href="#ne"/></svg></h3>
         <p>Who watered the plants last? Leave a plan for a friend, take their shift and reconcile the two care logs.</p></div>
       </a>
@@ -463,30 +460,30 @@
 <dialog class="sheet" id="directory" aria-labelledby="directory-title">
   <div class="sheet-bar"><h2 id="directory-title">Project index<span>.</span></h2><button type="button" class="close" data-close aria-label="Close project index"><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
   <a href="loftbrush/" class="featured-link" data-launch="loftbrush">
-    <img src="portfolio/form/koi.webp" width="510" height="365" alt="" loading="lazy">
+    <img src="portfolio/compact/thumb-koi-320.webp" width="510" height="365" alt="" loading="lazy">
     <span><small class="meta">Featured project</small><b>Loftbrush</b></span>
     <span>Sketch in 3D</span><svg aria-hidden="true"><use href="#ne"/></svg>
   </a>
   <div class="catalog">
     <section>
       <h3>Design &amp; manufacturing</h3>
-      <a href="#mount" data-launch="mount"><span class="tile"><img src="portfolio/arm/exploded.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Vibe CADing</b><small>Edit a mounting plate</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
-      <a href="Check-fit.html" data-launch="fit"><span class="tile"><img src="portfolio/exhibits/fit-cover.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>CAD verifier</b><small>Inspect a screw fit</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
+      <a href="#mount" data-launch="mount"><span class="tile"><img src="portfolio/compact/thumb-arm-224.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Vibe CADing</b><small>Edit a mounting plate</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
+      <a href="Check-fit.html" data-launch="fit"><span class="tile"><img src="portfolio/compact/fit-320.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>CAD verifier</b><small>Inspect a screw fit</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
       <a href="BikeCo.html" data-launch="bikeco"><span class="tile"><img src="portfolio/exhibits/cycle.svg" alt="" loading="lazy" width="74" height="58"></span><span><b>BikeCo</b><small>Run a factory shift</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
       <a href="#records" data-launch="records"><span class="tile"><svg viewBox="0 0 74 58" aria-hidden="true"><path d="M-2 33 6 30 14 28 26 18 43 18 55 27 71 31V40H1Z" fill="#b2c2ce" stroke="#374756"/><path d="M19 27 28 20H41L51 27Z" fill="#253541"/><circle cx="16" cy="40" r="7"/><circle cx="58" cy="40" r="7"/><path d="M-1 47H75" stroke="#686f7a"/><path d="M55 15Q62 17 65 23M54 10Q67 13 70 24" stroke="#ca4a10" stroke-width="2" fill="none"/></svg></span><span><b>Mercedes-Benz</b><small>4 patent applications</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
     </section>
     <section>
       <h3>Robotics &amp; vision</h3>
-      <a href="#trials" data-launch="trials"><span class="tile"><img src="portfolio/media/exp1.png" alt="" loading="lazy" width="74" height="58"></span><span><b>Robot learning</b><small>See the lab trials</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
+      <a href="#trials" data-launch="trials"><span class="tile"><img src="portfolio/compact/trial-640.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Robot learning</b><small>See the lab trials</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
       <a href="Guard.html" data-launch="guard"><span class="tile"><img src="portfolio/exhibits/table.svg" alt="" loading="lazy" width="74" height="58"></span><span><b>Scientist-Guard</b><small>Compare 12 scenarios</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
-      <a href="Roadlab.html" data-launch="road"><span class="tile"><img src="portfolio/exhibits/scan.jpg" alt="" loading="lazy" width="74" height="58"></span><span><b>LiDAR lab</b><small>Replay a street scan</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
-      <a href="#atlas" data-launch="atlas"><span class="tile"><img src="portfolio/media/atlas.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Vision atlas</b><small>Explore the survey</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
+      <a href="Roadlab.html" data-launch="road"><span class="tile"><img src="portfolio/compact/scan-600.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>LiDAR lab</b><small>Replay a street scan</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
+      <a href="#atlas" data-launch="atlas"><span class="tile"><img src="portfolio/compact/atlas-432.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Vision atlas</b><small>Explore the survey</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
     </section>
     <section>
       <h3>After hours</h3>
-      <a href="Draftline.html" data-launch="draftline"><span class="tile"><img src="portfolio/drive/portrait.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Draftline</b><small>Race a coastal circuit</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
-      <a href="Sidequest.html" data-launch="sidequest"><span class="tile"><img src="portfolio/exhibits/village-cover.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Sidequest</b><small>Restore a tiny café</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
-      <a href="Clover.html" data-launch="clover"><span class="tile"><img src="portfolio/exhibits/hands3.jpg" alt="" loading="lazy" width="74" height="58"></span><span><b>Clover Pocket</b><small>Try a plant handoff</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
+      <a href="Draftline.html" data-launch="draftline"><span class="tile"><img src="portfolio/compact/drive-portrait-224.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Draftline</b><small>Race a coastal circuit</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
+      <a href="Sidequest.html" data-launch="sidequest"><span class="tile"><img src="portfolio/compact/village-448.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Sidequest</b><small>Restore a tiny café</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
+      <a href="Clover.html" data-launch="clover"><span class="tile"><img src="portfolio/compact/hands-448.webp" alt="" loading="lazy" width="74" height="58"></span><span><b>Clover Pocket</b><small>Try a plant handoff</small></span><svg aria-hidden="true"><use href="#forward"/></svg></a>
       <a class="archive-link" href="projects.html">Older projects <svg aria-hidden="true"><use href="#forward"/></svg></a>
     </section>
   </div>
@@ -525,7 +522,7 @@
     <h2 id="trials-title">One demo, a different mug.</h2>
     <div class="trial-story">
       <figure class="sequence">
-        <div class="photo-mask"><img src="portfolio/media/exp1.png" loading="lazy" width="2260" height="482" alt="The real robot lifts a tall mug and hangs it on a wooden rack."></div>
+        <div class="photo-mask"><img src="portfolio/compact/trial-2260.webp" loading="lazy" width="2260" height="482" alt="The real robot lifts a tall mug and hangs it on a wooden rack."></div>
         <div class="steps" role="group" aria-label="Step through the five trial photos">
           <button type="button" aria-label="Photo 1 of 5, start" aria-pressed="false" data-still="0"><span style="--offset:23"></span></button>
           <button type="button" aria-label="Photo 2 of 5, lift" aria-pressed="true" data-still="1"><span style="--offset:469"></span></button>
@@ -546,7 +543,7 @@
     </div>
     <p class="fine">The photos show a physical trial. The orange arm on this site illustrates the idea. Our team also tested placing a bowl on a mug and a bottle in a bin, using one demonstration per task. Results from Biza et al., Table 2.</p>
     <div class="actions"><a class="plain" href="writing/from-segments-to-skills.html#section-4">Compare results<svg aria-hidden="true"><use href="#forward"/></svg></a><a class="plain" href="https://proceedings.mlr.press/v229/biza23a.html" target="_blank" rel="noopener noreferrer">Read the paper<svg aria-hidden="true"><use href="#ne"/></svg></a><a class="plain" href="https://shapewarping.github.io/" target="_blank" rel="noopener noreferrer">Watch the robot<svg aria-hidden="true"><use href="#ne"/></svg></a></div>
-    <figure class="lab-images detail"><img loading="lazy" src="portfolio/media/exp2.png" alt="Object detection boxes on two tabletop scenes, followed by segmented objects and fitted 3D shapes.">
+    <figure class="lab-images detail"><img loading="lazy" src="portfolio/compact/detection-1200.webp" width="2262" height="706" srcset="portfolio/compact/detection-800.webp 800w, portfolio/compact/detection-1200.webp 1200w, portfolio/compact/detection-1600.webp 1600w, portfolio/compact/detection-2262.webp 2262w" sizes="auto, min(89vw, 778px)" alt="Object detection boxes on two tabletop scenes, followed by segmented objects and fitted 3D shapes.">
     <figcaption>From a tabletop scene to individual objects. Images from the collaborative Interaction Warping project.</figcaption></figure>
   </div>
 </dialog>
@@ -600,7 +597,7 @@
     </div>
     <div class="atlas-count"><output id="matched" aria-live="polite"></output><button type="button" class="clear-query">Clear filters</button></div>
     <div class="entries"></div>
-    <details class="atlas-map"><summary>Survey overview<svg aria-hidden="true"><use href="#plus"/></svg></summary><img src="portfolio/media/atlas.webp" width="1200" height="630" loading="lazy" alt="The survey groups work into engineering document analysis and inspection of manufactured parts."></details>
+    <details class="atlas-map"><summary>Survey overview<svg aria-hidden="true"><use href="#plus"/></svg></summary><img src="portfolio/compact/atlas-800.webp" srcset="portfolio/compact/atlas-432.webp 432w, portfolio/compact/atlas-800.webp 800w, portfolio/compact/atlas-1152.webp 1152w, portfolio/compact/atlas-1730.webp 1730w" sizes="auto, min(89vw, 778px)" width="1200" height="630" loading="lazy" alt="The survey groups work into engineering document analysis and inspection of manufactured parts."></details>
     <div class="actions"><a class="plain" href="engineering-vision-atlas/" target="_blank" rel="noopener noreferrer">Full online atlas<svg aria-hidden="true"><use href="#ne"/></svg></a><a class="plain" href="https://doi.org/10.1007/s10462-026-11622-6" target="_blank" rel="noopener noreferrer">Survey article<svg aria-hidden="true"><use href="#ne"/></svg></a></div>
   </div>
 </dialog>

@@ -7,41 +7,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Research Projects | Kishore Reddy Pagidi</title>
     <meta name="description" content="Research and technical projects in robotics, computer vision, autonomous vehicles, and deep learning by Kishore Reddy Pagidi.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%236366f1' width='32' height='32' rx='6'/%3E%3Ctext x='16' y='22' fill='white' font-family='Georgia,serif' font-size='16' font-weight='bold' text-anchor='middle'%3EKP%3C/text%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="portfolio/site/mark.svg" type="image/svg+xml">
+    <link rel="preload" as="font" href="portfolio/media/Syne.woff2" type="font/woff2" crossorigin>
+    <link rel="preload" as="font" href="portfolio/media/Plus.woff2" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="assets/css/style.css">
-    <style>
-        .page-header {
-            padding: calc(var(--space-5xl) + 80px) 0 var(--space-3xl);
-            text-align: center;
-        }
-        .page-header .section-label {
-            display: inline-block;
-            margin-bottom: var(--space-md);
-        }
-        .page-title {
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 5vw, 3rem);
-            margin-bottom: var(--space-lg);
-            color: var(--color-text);
-        }
-        .page-description {
-            max-width: 600px;
-            margin: 0 auto;
-            color: var(--color-text-secondary);
-            line-height: 1.7;
-        }
-        .projects-listing {
-            padding: var(--space-3xl) 0 var(--space-5xl);
-        }
-    </style>
+    <link rel="stylesheet" href="portfolio/site/archive.css">
+    <script src="portfolio/site/preview.js" defer></script>
 </head>
 <body>
     <nav class="nav" id="nav">
         <div class="container nav-container">
-            <a href="index.html" class="nav-logo">KP</a>
+            <a href="index.html" class="nav-logo" aria-label="Kishore Pagidi, home"><img alt="" src="portfolio/site/mark.svg" width="49" height="28"></a>
             <ul class="nav-menu" id="nav-menu">
                 <li><a href="index.html#about" class="nav-link">About</a></li>
                 <li><a href="index.html#projects" class="nav-link">Work</a></li>
@@ -49,7 +25,7 @@
                 <li><a href="index.html#writing" class="nav-link">Writing</a></li>
                 <li><a href="index.html#contact" class="nav-link nav-link--cta">Get in Touch</a></li>
             </ul>
-            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
+            <button class="nav-toggle" id="nav-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="nav-menu">
                 <span></span><span></span><span></span>
             </button>
         </div>
@@ -58,8 +34,7 @@
     <main>
         <section class="page-header">
             <div class="container">
-                <span class="section-label">Research & Technical Work</span>
-                <h1 class="page-title">Research Projects</h1>
+                <h1 class="page-title">Research projects<span>.</span></h1>
                 <p class="page-description">
                     Exploring robotics, computer vision, and autonomous systems through hands-on research
                     at Northeastern University and Mercedes-Benz R&D.
@@ -70,104 +45,104 @@
         <section class="projects-listing">
             <div class="container">
                 <div class="research-grid">
-                    <a href="https://doi.org/10.1007/s10462-026-11622-6" class="research-card animate-fade-up" style="--delay: 0.05s" target="_blank" rel="noopener noreferrer">
+                    <a href="https://doi.org/10.1007/s10462-026-11622-6" class="research-card" target="_blank" rel="noopener noreferrer">
                         <div class="research-image">
-                            <img src="engineering-vision-atlas/og.png" alt="Illustration for the Vision Foundation Models survey" loading="lazy">
+                            <img src="portfolio/compact/atlas-800.webp" srcset="portfolio/compact/atlas-432.webp 432w, portfolio/compact/atlas-800.webp 800w, portfolio/compact/atlas-1152.webp 1152w, portfolio/compact/atlas-1730.webp 1730w" sizes="(max-width:480px) calc(100vw - 42px), (max-width:768px) calc(100vw - 66px), (max-width:1100px) calc(50vw - 44px), 350px" alt="Illustration for the Vision Foundation Models survey" fetchpriority="high">
                         </div>
                         <div class="research-content">
                             <span class="research-category">★ Published in Artificial Intelligence Review · 2026</span>
-                            <h3 class="research-title">Vision Foundation Models for Engineering Document Intelligence and Manufacturing Inspection: A Survey</h3>
+                            <h2 class="research-title">Vision Foundation Models for Engineering Document Intelligence and Manufacturing Inspection: A Survey</h2>
                             <p class="research-description">
                                 A PRISMA-informed survey of 94 studies on foundation models for engineering drawing intelligence and manufacturing inspection, identifying domain-shift and evaluation gaps across SAM, CLIP, DINOv2, and multimodal models.
                             </p>
                         </div>
                     </a>
 
-                    <a href="corl-paper.html" class="research-card animate-fade-up" style="--delay: 0.08s">
+                    <a href="corl-paper.html" class="research-card">
                         <div class="research-image">
-                            <img src="images/corl/method.png" alt="Interaction Warping method overview" loading="lazy">
+                            <img src="portfolio/compact/method-640.webp" srcset="portfolio/compact/method-640.webp 640w, portfolio/compact/method-1100.webp 1100w, portfolio/compact/method-1664.webp 1664w" sizes="(max-width:768px) 126vw, (max-width:1100px) 64vw, 506px" alt="Interaction Warping method overview" loading="lazy">
                         </div>
                         <div class="research-content">
                             <span class="research-category">★ Published at CoRL 2023 · Robotics</span>
-                            <h3 class="research-title">One-shot Imitation Learning via Interaction Warping</h3>
+                            <h2 class="research-title">One-shot Imitation Learning via Interaction Warping</h2>
                             <p class="research-description">
                                 A method for teaching robots to manipulate novel objects from a single demonstration by decoupling learned actions from object geometry.
                             </p>
                         </div>
                     </a>
 
-                    <a href="3dobject.html" class="research-card animate-fade-up" style="--delay: 0.1s">
+                    <a href="3dobject.html" class="research-card">
                         <div class="research-image">
-                            <img src="images/lidarOD/1.png" alt="3D Object Detection" loading="lazy">
+                            <img src="portfolio/compact/lidar-542.webp" alt="3D Object Detection" loading="lazy">
                         </div>
                         <div class="research-content">
                             <span class="research-category">Autonomous Vehicles</span>
-                            <h3 class="research-title">3D Object Detection</h3>
+                            <h2 class="research-title">3D Object Detection</h2>
                             <p class="research-description">
                                 LiDAR-based 3D object detection using voxelization and bird's eye view for autonomous driving applications.
                             </p>
                         </div>
                     </a>
 
-                    <a href="legoloam.html" class="research-card animate-fade-up" style="--delay: 0.2s">
+                    <a href="legoloam.html" class="research-card">
                         <div class="research-image">
-                            <img src="images/legoloam/demo32x.gif" alt="LEGO LOAM" loading="lazy">
+                            <video poster="portfolio/compact/loam-600.webp" preload="none" muted playsinline loop aria-label="LEGO LOAM street scan" data-preview="portfolio/compact/loam.mp4"></video>
                         </div>
                         <div class="research-content">
                             <span class="research-category">SLAM</span>
-                            <h3 class="research-title">LEGO LOAM vs SC-LEGO LOAM</h3>
+                            <h2 class="research-title">LEGO LOAM vs SC-LEGO LOAM</h2>
                             <p class="research-description">
                                 Comparative study on LiDAR odometry and mapping using data from NUANCE autonomous vehicle platform.
                             </p>
                         </div>
                     </a>
 
-                    <a href="ImageCaptioning.html" class="research-card animate-fade-up" style="--delay: 0.3s">
+                    <a href="ImageCaptioning.html" class="research-card">
                         <div class="research-image">
-                            <img src="images/imagecaption/1.png" alt="Image Captioning" loading="lazy">
+                            <img src="portfolio/compact/caption-286.webp" alt="Image Captioning" loading="lazy">
                         </div>
                         <div class="research-content">
                             <span class="research-category">Deep Learning</span>
-                            <h3 class="research-title">Image Captioning via Transformers</h3>
+                            <h2 class="research-title">Image Captioning via Transformers</h2>
                             <p class="research-description">
                                 Transformer-based image captioning model combining computer vision and NLP for descriptive caption generation.
                             </p>
                         </div>
                     </a>
 
-                    <a href="styletransfer.html" class="research-card animate-fade-up" style="--delay: 0.4s">
+                    <a href="styletransfer.html" class="research-card">
                         <div class="research-image">
-                            <img src="images/style/1.jpg" alt="Style Transfer" loading="lazy">
+                            <img src="portfolio/compact/style-600.webp" alt="Style Transfer" loading="lazy">
                         </div>
                         <div class="research-content">
                             <span class="research-category">Generative AI</span>
-                            <h3 class="research-title">Style Transfer + Super Resolution</h3>
+                            <h2 class="research-title">Style Transfer + Super Resolution</h2>
                             <p class="research-description">
                                 Combined style transfer with SRGAN for high-resolution artistic image generation.
                             </p>
                         </div>
                     </a>
 
-                    <a href="tsr.html" class="research-card animate-fade-up" style="--delay: 0.5s">
+                    <a href="tsr.html" class="research-card">
                         <div class="research-image">
-                            <img src="images/tsr/0.png" alt="Traffic Sign Recognition" loading="lazy">
+                            <img src="portfolio/compact/signs-432.webp" srcset="portfolio/compact/signs-432.webp 432w, portfolio/compact/signs-800.webp 800w, portfolio/compact/signs-1152.webp 1152w, portfolio/compact/signs-1536.webp 1536w" sizes="(max-width:480px) calc(100vw - 42px), (max-width:768px) calc(100vw - 66px), (max-width:1100px) calc(50vw - 44px), 350px" alt="Traffic Sign Recognition" loading="lazy">
                         </div>
                         <div class="research-content">
                             <span class="research-category">Computer Vision</span>
-                            <h3 class="research-title">Traffic Sign Recognition</h3>
+                            <h2 class="research-title">Traffic Sign Recognition</h2>
                             <p class="research-description">
                                 Deep learning approach using transfer learning and data augmentation for robust traffic sign classification.
                             </p>
                         </div>
                     </a>
 
-                    <a href="intrinsic.html" class="research-card animate-fade-up" style="--delay: 0.6s">
+                    <a href="intrinsic.html" class="research-card">
                         <div class="research-image">
-                            <img src="images/intrinsic/1.png" alt="Intrinsic Images" loading="lazy">
+                            <img src="portfolio/compact/intrinsic-432.webp" srcset="portfolio/compact/intrinsic-432.webp 432w, portfolio/compact/intrinsic-800.webp 800w, portfolio/compact/intrinsic-1152.webp 1152w, portfolio/compact/intrinsic-1536.webp 1536w" sizes="(max-width:480px) calc(100vw - 42px), (max-width:768px) calc(100vw - 66px), (max-width:1100px) calc(50vw - 44px), 350px" alt="Intrinsic Images" loading="lazy">
                         </div>
                         <div class="research-content">
                             <span class="research-category">Image Processing</span>
-                            <h3 class="research-title">Shadow Removal via Entropy Minimization</h3>
+                            <h2 class="research-title">Shadow Removal via Entropy Minimization</h2>
                             <p class="research-description">
                                 Single-image shadow removal using entropy minimization without camera calibration or multiple exposures.
                             </p>
@@ -199,6 +174,5 @@
         </div>
     </footer>
 
-    <script src="assets/js/app.js"></script>
 </body>
 </html>

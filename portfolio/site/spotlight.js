@@ -1,23 +1,56 @@
 'use strict';
 (() => {
   // The still image and both links also work without the renderer.
-  const C=window.Curves,koi=window.studies?.koi;
-  if(!C||!koi||!window.formStage)return;
   const root=document.querySelector('.spotlight'),get=s=>root.querySelector(s);
   const view=get('.sketch-view'),canvas=get('#koi'),range=get('input'),count=get('.scrub span');
   const play=get('.sketch-play'),turn=get('.sketch-turn'),controls=get('.sketch-controls');
-  const strokes=koi.make(),points=strokes.flatMap(s=>C.copies(s).flat());
-  const total=strokes.length,ground=C.bounds(strokes).low-.54;
-  const render=formStage(canvas,get('canvas'),request);
+  // Match the camera and count used by the lightweight still. The first
+  // gesture is stored even if it ends before the renderer has arrived.
+  const total=+range.max, koi={yaw:-.06,pitch:.25};
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const openSketch=document.querySelector('[data-demo="loftbrush"]');
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const status=get('.sketch-status');
   let yaw=koi.yaw,pitch=koi.pitch,visible=total,drag=null,frame=0,started=null,move=null,turned=false;
-  range.max=total;
+  let C,render,strokes,points,ground,loading;
+  canvas.hidden=controls.hidden=false;
+  canvas.tabIndex=0;
   function request(){
-    if(!frame)frame=requestAnimationFrame(draw);
+    canvas.dataset.angle=yaw+','+pitch;
+    if(render){
+      if(!frame)frame=requestAnimationFrame(draw);
+      return;
+    }
+    if(loading)return;
+    view.setAttribute('aria-busy','true');
+    const timer=setTimeout(()=>{status.textContent='Opening 3D view…'},160);
+    loading=Promise.all([
+      window.ensurePortfolioEngine(),
+      window.portfolioScript('portfolio/site/sketch.js?v=3')
+    ]).then(()=>{
+      C=window.Curves;
+      strokes=window.studies.koi.make();
+      points=strokes.flatMap(s=>C.copies(s).flat());
+      ground=C.bounds(strokes).low-.54;
+      render=window.formStage(canvas,get('canvas'),request);
+      if(move)move.time=performance.now();
+      if(started!==null)started=performance.now()-(visible===total?0:visible/total)*6800;
+      new ResizeObserver(request).observe(view);
+      request();
+    }).catch(()=>{
+      clearTimeout(timer);
+      view.removeAttribute('aria-busy');
+      status.textContent='3D unavailable. Try again.';
+      move=started=null;
+      loading=null;
+      amount(total);
+      play.title='Replay the koi drawing';
+      play.setAttribute('aria-label',play.title);
+      play.querySelector('use').setAttribute('href','#play');
+    }).finally(()=>clearTimeout(timer));
   }
   function amount(n){
-    visible=C.clamp(n,1,total);
+    visible=clamp(n,1,total);
     const shown=Math.ceil(visible);
     count.textContent=shown===1?'1 stroke':shown+' strokes';
     range.value=shown;
@@ -60,7 +93,7 @@
     const w=view.clientWidth,h=view.clientHeight;
     if(!w||!h)return;
     if(move){
-      const t=move.ms?C.clamp((now-move.time)/move.ms,0,1):1,f=1-(1-t)**3;
+      const t=move.ms?clamp((now-move.time)/move.ms,0,1):1,f=1-(1-t)**3;
       yaw=move.from+(move.x-move.from)*f;pitch=move.tilt+(move.y-move.tilt)*f;
       if(t===1)move=null;
     }
@@ -81,8 +114,9 @@
     render(camera(w,h),lines,ground,false,!!(move||drag||started!==null),draft);
     canvas.dataset.angle=yaw+','+pitch;
     if(!view.classList.contains('ready')){
-      canvas.hidden=controls.hidden=false;
-      canvas.tabIndex=0;view.classList.add('ready');
+      view.classList.add('ready');
+      view.removeAttribute('aria-busy');
+      status.textContent='';
     }
     if(move||started!==null)request();
   }
@@ -106,7 +140,7 @@
     drag.moved=true;
     const gain=5/view.clientWidth;
     yaw=drag.yaw-(e.clientX-drag.x)*gain;
-    pitch=C.clamp(drag.pitch+(e.clientY-drag.y)*gain,-1.5,1.5);
+    pitch=clamp(drag.pitch+(e.clientY-drag.y)*gain,-1.5,1.5);
     turnLabel(true);request();
   };
   canvas.onpointerup=e=>{
@@ -114,27 +148,23 @@
   };
   // Assistive technology can activate the sketch without a pointer gesture.
   canvas.onclick=e=>{if(e.detail===0)openSketch.click()};
-  canvas.onlostpointercapture=canvas.onpointercancel=()=>{drag=null;request()};
+  canvas.onlostpointercapture=canvas.onpointercancel=()=>{const moved=drag?.moved;drag=null;if(moved)request()};
   canvas.onkeydown=e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();openSketch.click();return}
     if(e.key==='Home'){e.preventDefault();reset();return}
     if(!['ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.key))return;
     e.preventDefault();move=null;
     yaw+=e.key==='ArrowLeft'?.18:e.key==='ArrowRight'?-.18:0;
-    pitch=C.clamp(pitch+(e.key==='ArrowUp'?.16:e.key==='ArrowDown'?-.16:0),-1.5,1.5);
+    pitch=clamp(pitch+(e.key==='ArrowUp'?.16:e.key==='ArrowDown'?-.16:0),-1.5,1.5);
     turnLabel(true);request();
   };
   function pause(){
     if(started!==null)playback(false);
     if(move){yaw=move.x;pitch=move.y;move=null;request()}
   }
-  new ResizeObserver(request).observe(view);
   new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)pause()}).observe(root);
   new MutationObserver(()=>{if(document.querySelector('dialog[open]'))pause()})
     .observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
   amount(total);
-  if(!reduced.matches&&!document.querySelector('dialog[open]')){
-    yaw-=.6;pitch+=.115;glide(koi.yaw,koi.pitch,2200);
-  }else request();
 })();

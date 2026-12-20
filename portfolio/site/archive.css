@@ -1,0 +1,29 @@
+@font-face{font-family:Syne;src:url(../media/Syne.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Jakarta;src:url(../media/Plus.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{--font-display:Syne,Arial,sans-serif;--font-body:Jakarta,Arial,sans-serif}
+.research-image video{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.research-card:hover video{transform:scale(1.05)}
+@media (prefers-reduced-motion:reduce){
+  .research-card:hover .research-image :is(img,video){transform:none}
+}
+
+.nav{background:var(--bg);border-bottom:1px solid var(--border)}
+.nav .container{max-width:var(--max-w)}
+.nav-logo img{display:block}
+.nav-link{color:#353632;font-weight:600}
+.nav-link--cta{color:#aa3309}
+.nav-toggle{align-items:center;justify-content:center;min-height:44px;min-width:44px}
+.page-header{padding:calc(var(--nav-h) + clamp(32px,5.5vw,84px)) 0 clamp(28px,3.4vw,52px)}
+.page-title{font-size:clamp(33px,6.3vw,82px);font-weight:720;line-height:1.05;letter-spacing:-.062em;text-transform:none}
+.page-title span{color:var(--accent)}
+.page-description{max-width:67ch;line-height:1.6;color:#454640;margin-top:16px;font-size:clamp(15px,1.24vw,18px)}
+.projects-listing{padding-bottom:clamp(46px,7vw,108px)}
+.research-content{padding:clamp(18px,1.7vw,26px)}
+.research-title{font:700 clamp(17px,1.25vw,21px)/1.33 var(--font-body);color:var(--ink);text-transform:none;letter-spacing:-.028em;margin-bottom:9px}
+.research-description{color:#494b45;font-size:14px;line-height:1.56}
+.research-category{letter-spacing:.055em;color:#675e54;font:500 12px/1.45 Consolas,monospace;margin-bottom:11px}
+.research-card:nth-child(-n+2) .research-category{color:#a83105}
+.research-image{border-bottom:1px solid var(--border)}
+.research-card:nth-child(2) .research-image img{object-fit:contain;padding:4px}
+.research-card:focus-visible,.nav a:focus-visible,.nav button:focus-visible{outline:3px solid #aa3309;outline-offset:3px}
+@media(max-width:480px){.page-title{font-size:clamp(29px,8vw,38px)}}

@@ -992,7 +992,8 @@
   }
   new ResizeObserver(resize).observe(stage);
   useTool('draw');refresh();
-  if(!restored&&!fromPreview&&!reduced.matches){
+  // Embedded projects must be ready to draw or close with the first key.
+  if(window.parent===window&&!restored&&!fromPreview&&!reduced.matches){
     const startYaw=yaw; yaw-=.45;pitch+=.105;
     ({aim,scale}=framed(doc.strokes,yaw,pitch,.81));syncView();
     spinTo(startYaw,studies.koi.pitch,2100,true);

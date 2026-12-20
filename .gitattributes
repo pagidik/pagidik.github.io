@@ -1,6 +1,9 @@
 # The STEP viewer and download checks rely on byte-identical exports.
 /Kishore-Pagidi-Portfolio.pdf binary
 /portfolio/cad/*.step binary
+/portfolio/cad/*.mesh binary
+/portfolio/compact/*.mp4 binary
+/portfolio/compact/*.webp binary
 /portfolio/exhibits/*.step binary
 /portfolio/exhibits/*.mp4 binary
 /portfolio/exhibits/*.csv text eol=lf

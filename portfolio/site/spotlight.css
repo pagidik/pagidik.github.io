@@ -9,8 +9,11 @@
 .sketch-view{position:relative;aspect-ratio:1.46;user-select:none;-webkit-user-select:none;isolation:isolate}
 .sketch-view:before{content:'';position:absolute;inset:-3% 0 -6%;z-index:-1;background:radial-gradient(#a29b8880 .73px,transparent 1px) center/20px 20px;mask-image:radial-gradient(ellipse,#000 35%,transparent 76%)}
 .sketch-view>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.sketch-view img{mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 80% 74%,#000 62%,transparent 96%)}
+.sketch-view{overflow:clip}
+.sketch-view img{mix-blend-mode:multiply;transform:scale(1.23);mask-image:radial-gradient(ellipse 60% 54%,#000 66%,transparent 80%)}
 .sketch-view.ready img{visibility:hidden}
+.sketch-status:empty{display:none}
+.sketch-status:not(:empty){position:absolute;top:auto;bottom:4%;left:50%;transform:translateX(-50%);width:max-content;height:auto;padding:5px 12px;background:var(--paper);border:1px solid #d9d8d0;border-radius:2em;color:var(--ink);font-size:13px;pointer-events:none}
 .sketch-view canvas:first-of-type{mask-image:radial-gradient(ellipse 67% 59% at 50% 53%,#000b 52%,transparent 81%)}
 #koi{cursor:grab;touch-action:pan-y pinch-zoom;outline-offset:0}
 #koi:active{cursor:grabbing}

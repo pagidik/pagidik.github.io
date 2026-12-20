@@ -142,7 +142,7 @@ function landscape(w,h,horizon,sunX,{hero=false,portrait=false}={}){
 
 // A 3D ribbon, projected with the same shifted perspective lens as the cars.
 function project(lens,x,z,y=0){return [lens.cx+x*lens.f/z,lens.cy+(lens.alt-y)*lens.f/z]}
-function road(ctx,lens,rows,hero=false){
+function road(ctx,lens,rows,hero=false,curvature=null){
  const {w,h,cy,cx,f,alt}=lens,s=h/1000;
  const strip=(a,b,fill,high=0,low=high)=>{
   const pts=[];
@@ -179,6 +179,8 @@ function road(ctx,lens,rows,hero=false){
   for(let i=1;i<rows.length;i++){
    const r=rows[i-1],t=rows[i],u=(t.arc+r.arc)/2;
    if((u%8+8)%8<4)segment(r,t,7.2*side,7.5*side,'#d5664e');
+   if(curvature&&side*curvature(u)>.010)
+     segment(r,t,6.49*side,7.04*side,(u%8+8)%8<4?'#f25a42':'#f4decb');
    if((u%11+11)%11<4.4)segment(r,t,2.32*side,2.45*side,side>0?'#f5d4b6':'#aaa7ae');
    if(Math.floor(r.arc/5.6)!==Math.floor(t.arc/5.6)){
     const [x,y]=t.xy(side*7.61,.91),k=f/t.z;
@@ -355,9 +357,16 @@ function modelStage(target){
  const fills=new T.DirectionalLight(0x77aeff,1.7);fills.position.set(3,2,0);
  const rim=new T.DirectionalLight(0xff5c3c,1.5);rim.position.set(-1,1.3,.04);
  scene.add(new T.HemisphereLight(0xfdd6cc,0x596eaf,1.4),sunset,fills,rim);
+ let initialized=false;
  function resize(lens){
   const {w,h,cx,cy,f,alt}=lens;
-  renderer.setSize(w,h,false);
+  // Resizing a composited WebGL canvas can leave WebKit showing a blank
+  // layer. Keep its drawing buffer stable and adjust only the projection.
+  // The road and effects layers still scale with the device's frame rate.
+  if(!initialized){
+   renderer.setSize(w,h,false);
+   initialized=true;
+  }
   camera.fov=Math.atan(h/(2*f))*360/Math.PI;
   camera.position.set(0,alt,0);camera.aspect=w/h;camera.updateProjectionMatrix();
   camera.projectionMatrix.elements[8]=1-2*cx/w;
@@ -365,12 +374,17 @@ function modelStage(target){
  }
  return {scene,camera,resize,render:()=>renderer.render(scene,camera)}
 }
-function lights(ctx,lens,x,z,yaw,boost=0,isPlayer=true){
+function lights(ctx,lens,x,z,yaw,boost=0,isPlayer=true,braking=false){
  for(const side of [-1,1]){
   const pw=.727*side,pz=2.47;
   const carX=x+pw*Math.cos(yaw)+pz*Math.sin(yaw),carZ=z+pz*-Math.cos(yaw)+pw*Math.sin(yaw);
   const [hx,hy]=project(lens,carX,carZ,.68);
   const k=lens.f/carZ;
+  if(braking){
+   pool(ctx,hx,hy,k*1.11,k*.58,[[0,'#ffdcc9e6'],[.28,'#ff231dbc'],[1,'#ff1d1200']]);
+   pool(ctx,hx,hy+k*.63,k*.63,k*.34,[[0,'#ff352075'],[1,'#e1161b00']]);
+   line(ctx,[[hx-k*.26,hy],[hx+k*.26,hy]],'#ffedc3',Math.max(1,k*.044))
+  }
   if(!isPlayer){pool(ctx,hx,hy,k*.7,k*.39,[[0,'#ff261665'],[1,'#ff302400']]);continue}
   pool(ctx,hx,hy,k*.69,k*.476,[[0,'#ff432181'],[.22,'#ff361c66'],[1,'#ff282200']]);
   pool(ctx,hx,hy,k*1.26,k*.033,[[0,'#ffcdc16e'],[.35,'#ff3b3368'],[1,'#ff223300']]);

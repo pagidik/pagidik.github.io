@@ -82,7 +82,7 @@ h1{font-size:clamp(80px,9.6vw,148px);font-weight:680;line-height:.895;letter-spa
 .drag{color:var(--muted);gap:8px;font-weight:570;font-size:13px}
 .drag svg{width:18px;height:18px;stroke-width:1.6}
 studio-arm{width:100%;display:block;aspect-ratio:1.21;position:relative;user-select:none;min-width:0}
-studio-arm:not(:defined){background:url(../arm/solid.webp) center/contain no-repeat}
+studio-arm:not(:defined){background:url(../compact/arm-solid-756.webp) center/contain no-repeat}
 .toolbar{margin-top:9px;justify-content:center;gap:10px}
 .mode-switch{border:1px solid #d4d4cb;background:#efeee8;padding:3px;border-radius:40px;gap:2px}
 .mode-switch button,.reset{font-size:13px;font-weight:665;gap:8px;min-height:44px;padding:10px 17px;justify-content:center;border-radius:35px;transition:color .2s,background .2s,box-shadow .2s}
