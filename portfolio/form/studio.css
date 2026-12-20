@@ -627,3 +627,150 @@ body[data-parts] #part-map{
   body[data-parts] #part-map{min-width:36px;width:36px;min-height:36px;height:36px}
   .walk-project{gap:7px}
 }
+
+/* Tools for a guided stroke. The top row is the recipe. The other
+   controls show what will actually touch the paper. */
+body:is([data-guiding=trace],[data-retouch]){--controls:152px}
+body:is([data-guiding=trace],[data-retouch]) .walk-dock{gap:16px}
+#drawing-tools{
+  width:min(438px,calc(100% - 22px));border-radius:21px;pointer-events:auto;
+  background:#fffefa;border:1px solid var(--line);box-shadow:var(--shadow);padding:6px 9px 9px
+}
+#tool-goal,#tool-controls{display:flex;align-items:center;gap:5px}
+#tool-goal{justify-content:space-between;min-height:44px;padding-bottom:5px}
+#goal-label{
+  font-size:13px;font-weight:680;color:#575950;text-align:center;
+  flex:1;white-space:nowrap
+}
+#tool-goal button{
+  position:relative;min-height:38px;padding-inline:13px;font-size:13px;
+  background:#fff1e5;color:#a03203;border:1px solid #fac9a8;gap:6px
+}
+#tool-goal button[aria-pressed=true]{color:#24604c;border-color:transparent;background:#eef5ed}
+#tool-goal button[aria-pressed=true]::after{
+  content:'';width:8px;height:4px;border-left:2px solid;border-bottom:2px solid;
+  transform:translateY(-1px) rotate(-45deg)
+}
+#tool-goal[data-ready] #goal-label{color:#24604c}
+#tool-controls{border-top:1px solid #e6e5df;padding-top:7px}
+#tool-controls button,.pen-size{
+  background:#f2f1eb;min-height:46px;min-width:0;gap:7px;
+  font-size:13px;flex:1;padding:0 9px;touch-action:none
+}
+#tool-controls button>svg:last-child{width:14px;height:14px}
+#tool-controls button>*{pointer-events:none}
+.ink-sample{
+  display:block;flex:none;width:22px;height:22px;
+  border-radius:50%;box-shadow:inset 0 0 0 1px #16192124
+}
+#tool-goal .ink-sample{width:14px;height:14px}
+.nib-sample,#lesson-tools .nib-sample{fill:currentColor;stroke:none;width:28px;height:24px}
+#lesson-tools .nib-sample{width:45px;height:35px}
+#tool-controls .pen-size{flex:1.5;border-radius:12px;padding:0 11px;cursor:ew-resize}
+#pen-width{flex:1;min-width:0;height:42px;margin:0;cursor:ew-resize;touch-action:none}
+#pen-size{min-width:36px;color:var(--ink);text-align:right;font-weight:680;font-variant-numeric:tabular-nums}
+#lesson-tools{width:min(411px,calc(100vw - 20px));padding:22px}
+#tool-heading{font-size:22px}
+#pen-nibs button{gap:4px;min-height:100px}
+#pen-nibs small{color:var(--dim);font-size:11px;font-weight:550}
+#pen-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#pen-swatches button{
+  flex-direction:column;gap:5px;font-size:12px;min-width:0;
+  min-height:67px;border:1px solid transparent
+}
+#pen-swatches button[aria-pressed=true]{background:var(--paper);border-color:var(--ink)}
+#pen-swatches .ink-sample{width:31px;height:31px}
+#lesson-tools button[data-suggested]{box-shadow:inset 0 0 0 2px #da470d}
+#tool-tip{margin-top:14px;font-size:13px;line-height:1.45}
+@media(max-width:895px) and (min-height:471px){
+  body:is([data-guiding=trace],[data-retouch]){--controls:179px}
+  body:is([data-guiding=trace],[data-retouch]) .walk-dock{flex-direction:column;gap:4px;padding:0}
+  #drawing-tools{width:min(420px,calc(100% - 20px));padding:5px 7px 7px}
+  #trace-actions{background:none;box-shadow:none;border:0;padding:0;gap:2px}
+  #trace-actions button{min-height:44px}
+  #trace-actions .step-add{background:#eaeae3}
+}
+@media(max-width:439px){
+  #tool-goal button{padding-inline:9px;font-size:12px}
+  #goal-label{font-size:12px}
+  #tool-controls button,.pen-size{padding-inline:6px;gap:4px;font-size:12.5px}
+  #tool-controls .pen-size{padding-inline:8px;flex:1.25;gap:4px}
+  #tool-controls .nib-sample{width:23px}
+  #tool-controls .ink-sample{width:18px;height:18px}
+}
+@media(max-width:374px){
+  #drawing-tools{width:calc(100% - 10px);padding-inline:5px}
+  #tool-goal,#tool-controls{gap:3px}
+  #tool-goal button{padding-inline:5px;gap:4px}
+  #goal-label{font-size:11px}
+  #tool-controls button,.pen-size{font-size:11.5px;padding-inline:4px;gap:3px}
+  #tool-controls button>svg:last-child{width:11px}
+  #tool-controls .pen-size{padding-inline:5px}
+  #pen-size{min-width:33px}
+}
+@media(max-height:660px) and (min-height:471px) and (max-width:895px){
+  body:is([data-guiding=trace],[data-retouch]){--controls:153px;--intro:78px}
+  #tool-goal{min-height:37px;padding-bottom:3px}
+  #tool-goal button{min-height:34px}
+  #tool-controls{padding-top:4px}
+  #tool-controls button,.pen-size,#pen-width{min-height:40px;height:40px}
+  #trace-actions button{min-height:39px}
+  #drawing-tools{padding-block:4px}
+}
+@media(max-height:470px){
+  body:is([data-guiding=trace],[data-retouch]) .walk-dock{flex-direction:column;gap:5px}
+  #drawing-tools{width:100%;padding:4px 5px 5px;border-radius:15px}
+  #goal-label{display:none}
+  #tool-goal{min-height:34px;padding:0 0 3px;justify-content:center;gap:3px}
+  #tool-goal button{flex:1;padding-inline:3px;gap:3px;min-height:32px;font-size:11px;border-radius:9px}
+  #tool-goal .ink-sample{width:10px;height:10px}
+  #tool-controls{gap:3px;padding-top:4px}
+  #tool-controls button,.pen-size{font-size:11px;gap:3px;padding:0 2px;min-height:35px;border-radius:9px}
+  #tool-controls .pen-size{padding-inline:4px;gap:2px;flex:1.3}
+  #tool-controls button>svg:last-child{width:11px}
+  #tool-controls .nib-sample{width:18px;height:18px}
+  #tool-controls .ink-sample{width:14px;height:14px}
+  #pen-width{height:35px;min-width:28px}
+  #pen-size{min-width:26px;font-size:10px}
+  #lesson-tools{width:min(510px,calc(100vw - 30px));padding:13px 18px}
+  #pen-swatches{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #pen-swatches button{min-height:53px}
+  #pen-swatches .ink-sample{width:25px;height:25px}
+  #tool-tip{margin-top:8px}
+}
+@media(max-height:470px) and (min-width:525px) and (max-width:765px){
+  #tool-controls button>svg:last-child,#tool-goal .ink-sample{display:none}
+  #tool-controls .pen-size{flex:1.2}
+}
+@media(max-height:360px) and (min-width:525px){
+  #trace-actions{gap:2px}
+  #trace-actions button,#watch-step,#add-step{min-height:34px}
+  #step-title{font-size:16px}
+  #step-note{font-size:11.5px}
+}
+@media(max-height:470px) and (max-width:524px){
+  body:is([data-guiding=trace],[data-retouch]){--controls:137px}
+  #drawing-tools{width:calc(100% - 12px)}
+  #trace-actions{padding:0;box-shadow:none;border:none;background:none}
+}
+
+.walk-prompt,#paint-actions{display:flex;align-items:center;justify-content:center;gap:12px}
+#part-picker{
+  position:relative;font-weight:710;color:#9e3406;cursor:pointer;gap:4px;
+  min-height:32px;white-space:nowrap
+}
+#part-picker svg{width:15px;height:15px}
+#part-picker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font:500 16px Jakarta,Arial,sans-serif}
+#part-picker:focus-within{outline:2px solid #007596;outline-offset:2px}
+#paint-actions button{padding-inline:22px}
+body[data-retouch] #step-title{color:var(--warm)}
+@media(max-width:480px){
+  #part-picker{font-size:13px}
+  .walk-prompt{gap:9px}
+  body[data-guiding=finish] #step-note{font-size:13px}
+}
+@media(max-height:470px){
+  .walk-prompt{flex-wrap:wrap;gap:0 6px}
+  #part-picker{font-size:12px;min-height:27px}
+  #paint-actions button{min-height:39px;padding-inline:15px}
+}

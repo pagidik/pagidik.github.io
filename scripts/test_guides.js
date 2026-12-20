@@ -7,19 +7,75 @@ const root = path.resolve(__dirname, '../portfolio/form');
 const C = require('../portfolio/form/curves.js');
 const files = require('../portfolio/form/files.js');
 const window = { Curves: C };
-for (const file of ['sketches', 'chair', 'butterfly', 'designs']) {
+for (const file of ['sketches', 'chair', 'butterfly', 'designs', 'guide-pens']) {
     vm.runInNewContext(fs.readFileSync(path.join(root, file + '.js'), 'utf8'), { window });
 }
 
 const counts = { lamp: 16, flower: 1, butterfly: 3, chair: 3, vase: 3, koi: 4 };
 const flatten = steps => steps.flatMap(step => step.strokes);
 
+// Pens are per gesture. Exercise the narrowest and widest tools on a
+// curved path, and compare two profiles with the same average offset.
+async function checkPens(key, design) {
+    const P = window.guidePens;
+    const trail = direction => Array.from({length: 113}, (_, i) => {
+        const t = i / 112;
+        return [direction * .35 * Math.sin(2 * Math.PI * t), 0, .8 + .4 * t];
+    });
+    function draw(style, width, sign) {
+        const steps = design.make();
+        const moves = [];
+        for (const [i, step] of steps.entries()) {
+            const pick = P.suggest(key, i, moves);
+            assert.ok(P.valid(pick), key + ' needs a suggested brush');
+            const brush = style ? { style, ink: 'jade', width } : pick;
+            const move = { dx: 0, dy: 0, brush, trail: trail(sign) };
+            assert.ok(P.validTrail(move.trail));
+            step.materials = step.strokes.map(stroke => stroke.ink);
+            P.apply(key, i, step, move, moves, 0);
+            moves.push(move);
+            assert.ok(step.strokes.some(s => s.ink === brush.ink && s.style === brush.style),
+                key + ' lost the chosen tool on step ' + (i + 1));
+        }
+        const all = flatten(steps);
+        assert.ok(files.withinBudget(all));
+        files.parse(files.documentOf(all));
+        return steps;
+    }
+    assert.equal(P.labels[key].length, design.count);
+    const normal = draw(null, 0, 1);
+    if (key === 'lamp') {
+        const camera = C.camera(...design.to, [0, 0, 0], 80, 512, 512);
+        const arm = normal[6].strokes[0];
+        const middle = camera.project(arm.points[Math.floor(arm.points.length / 2)]);
+        assert.equal(P.hit(normal, camera, middle[0], middle[1], 8), 6);
+        assert.equal(P.hit(normal, camera, -200, -200, 8), -1);
+    }
+    const recorded = flatten(normal);
+    const file = await files.read(files.glb(recorded));
+    assert.deepEqual(JSON.parse(JSON.stringify(files.documentOf(recorded))), files.documentOf(file.strokes));
+    for (const style of ['wire', 'ink', 'ribbon']) {
+        const a = draw(style, 3, 1);
+        const b = draw(style, 64, 1);
+        const c = draw(style, 3, -1);
+        for (let i = 0; i < a.length; ++i) {
+            const samples = step => step.strokes.flatMap(s => s.points);
+            const widths = step => samples(step).map(p => p[3]);
+            assert.notDeepEqual(widths(a[i]), widths(b[i]), key + ' ignores width on step ' + (i + 1));
+            assert.notDeepEqual(samples(a[i]), samples(c[i]), key + ' ignores the shape of the swipe on step ' + (i + 1));
+        }
+    }
+}
+
 async function check() {
+    assert.equal(window.guidePens.valid({ style: 'ink', width: -1, ink: 'jade' }), false);
+    assert.equal(window.guidePens.validTrail([[0, 0, 1], [0, 0, NaN]], 1), false);
     const guides = window.formDesigns;
     assert.deepEqual(Object.keys(guides), Object.keys(counts));
     for (const [key, design] of Object.entries(guides)) {
         const cover = fs.readFileSync(path.join(root, 'guide-' + key + '.webp'));
         assert.equal(cover.toString('ascii', 8, 12), 'WEBP');
+        await checkPens(key, design);
         const steps = design.make();
         assert.equal(steps.length, counts[key], key);
         assert.equal(design.count, steps.length, key + ' advertised step count');
@@ -90,6 +146,6 @@ async function check() {
         assert.ok(indices.length && indices.length % 3 === 0);
         assert.ok(indices.every(i => i < meta.accessors[primitive.attributes.POSITION].count));
     }
-    console.log('PASS: 6 designs, 30 hand-responsive paths, 24 finishes, shape limits and editable GLBs.');
+    console.log('PASS: 6 designs, 30 hand-responsive paths, 3 brushes, 24 finishes, shape limits and editable GLBs.');
 }
 check().catch(error => { console.error(error); process.exitCode = 1; });

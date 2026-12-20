@@ -9,7 +9,7 @@
   <title>Loftbrush · A 3D sketchbook by Kishore Pagidi</title>
   <meta name="description" content="Draw a line in midair, bend it from another angle and take home a 3D model. An interactive sketchbook by Kishore Pagidi.">
   <link rel="icon" type="image/svg+xml" href="../portfolio/form/loftbrush.svg">
-  <link rel="stylesheet" href="../portfolio/form/studio.css?v=5">
+  <link rel="stylesheet" href="../portfolio/form/studio.css?v=6">
   <noscript>
     <style>
       header > :not(.identity), main > :not(#stage), #stage canvas { display:none !important }
@@ -27,8 +27,9 @@
   <script defer src="../portfolio/form/chair.js?v=1"></script>
   <script defer src="../portfolio/form/butterfly.js?v=1"></script>
   <script defer src="../portfolio/form/designs.js?v=2"></script>
-  <script defer src="../portfolio/form/guides.js?v=2"></script>
-  <script defer src="../portfolio/form/studio.js?v=6"></script>
+  <script defer src="../portfolio/form/guide-pens.js?v=1"></script>
+  <script defer src="../portfolio/form/guides.js?v=3"></script>
+  <script defer src="../portfolio/form/studio.js?v=7"></script>
   <script defer src="../portfolio/site/project.js"></script>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kishore Pagidi">
@@ -97,7 +98,7 @@
     <canvas id="geometry" class="model" aria-hidden="true"></canvas>
     <canvas id="space" tabindex="0" aria-label="3D drawing area. Drag to sketch anywhere. Shift and drag or press the arrow keys to orbit. Press Home to fit the sketch."></canvas>
     <canvas id="incoming" hidden aria-hidden="true"></canvas>
-    <canvas id="trace" hidden tabindex="0" aria-label="Trace the orange path" aria-describedby="step-title step-note"></canvas>
+    <canvas id="trace" hidden tabindex="0" aria-label="Trace the orange path" aria-describedby="step-title step-note tool-hint"></canvas>
     <div id="blank" hidden>
       <svg viewBox="0 0 142 66" aria-hidden="true"><path d="M4 51Q59-4 75 11C91 26 17 74 24 48S115-4 101 29 57 62 92 43L137 20"/></svg>
       <p>Draw anywhere</p>
@@ -124,15 +125,41 @@
    <div id="milestones" aria-hidden="true"></div>
    <div class="walk-copy" role="status" aria-live="polite" aria-atomic="true">
      <h2 id="step-title"></h2>
-     <p id="step-note"></p>
+     <div class="walk-prompt">
+       <p id="step-note"></p>
+       <label id="part-picker" hidden>Choose part<svg><use href="#down"/></svg>
+         <select id="edit-part" aria-label="Choose a part to change its brush"></select>
+       </label>
+     </div>
    </div>
    <div class="walk-dock">
+     <div id="drawing-tools" hidden>
+       <div id="tool-goal" role="group" aria-label="Suggested settings for this part">
+         <span id="goal-label">Tap to match</span>
+         <button id="goal-style"></button>
+         <button id="goal-ink"></button>
+         <button id="goal-width"></button>
+       </div>
+       <div id="tool-controls" role="group" aria-label="Your drawing tools">
+         <button id="pen-style" aria-haspopup="dialog"><svg><use href="#down"/></svg></button>
+         <button id="pen-ink" aria-haspopup="dialog"><svg><use href="#down"/></svg></button>
+         <label class="pen-size">
+           <span class="sr">Brush size</span><input type="range" id="pen-width" min="3" max="64" step="1" value="22">
+           <output id="pen-size" for="pen-width"></output>
+         </label>
+       </div>
+       <span id="tool-hint" class="sr" aria-live="polite"></span>
+     </div>
      <div id="trace-actions">
        <button id="step-undo" title="Undo step" aria-label="Undo step"><svg><use href="#undo"/></svg></button>
        <button id="step-redo" title="Redo step" aria-label="Redo step"><svg class="flip"><use href="#undo"/></svg></button>
        <i></i>
        <button id="watch-step" aria-pressed="false"><svg><use href="#play"/></svg><span>Show me</span></button>
        <button id="add-step" class="step-add" title="Complete this step without drawing"><svg><use href="#path-icon"/></svg>Trace for me</button>
+     </div>
+     <div id="paint-actions" hidden>
+       <button id="cancel-paint">Cancel</button>
+       <button id="apply-paint" class="primary">Apply</button>
      </div>
      <div id="design-edit" hidden>
        <div class="finish-tools">
@@ -211,6 +238,12 @@
  </div>
  <input id="import" type="file" accept=".glb,model/gltf-binary" hidden>
  <p id="file-error" role="alert" hidden></p>
+</dialog>
+<dialog id="lesson-tools" aria-labelledby="tool-heading">
+ <h2 id="tool-heading">Choose a brush</h2>
+ <div id="pen-nibs" class="choices"></div>
+ <div id="pen-swatches"></div>
+ <p id="tool-tip"></p>
 </dialog>
 <dialog id="brush-panel" aria-labelledby="brush-label">
  <h2 id="brush-label">Brush</h2>

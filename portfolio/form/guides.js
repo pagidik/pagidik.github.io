@@ -1,9 +1,9 @@
 /* Guided drawing uses the same renderer, strokes and file format as free
-   drawing. Only the small set of shape choices is saved between steps. */
+   drawing. Each completed move keeps its own pen and hand-drawn profile. */
 'use strict';
 (() => {
-  const C=window.Curves,models=window.formDesigns;
-  if(!models)return;
+  const C=window.Curves,models=window.formDesigns,P=window.guidePens;
+  if(!models||!P)return;
   const {clamp,mix,tau}=C;
   const {abs,hypot,min,max,PI}=Math;
   const $=id=>document.getElementById(id);
@@ -85,7 +85,7 @@
     return true;
   }
   function fresh(){
-    return {at:0,dx:0,dy:0,weight:0,reversed:false};
+    return {at:0,dx:0,dy:0,weight:0,reversed:false,trail:[[0,0,1]]};
   }
   function follow(samples,progress,from,to,tolerance){
     // Fill gaps between events on a slow device. Search forward locally so
@@ -103,19 +103,41 @@
       }
       if(score>tolerance||best===progress.at)continue;
       const weight=best-progress.at;
+      // Keep the local departure from the ideal path, including stylus
+      // pressure. Fill missed samples in path order on slow touch screens.
+      const last=progress.trail.at(-1);
+      const next=[(point[0]-samples[best][0])/tolerance,(point[1]-samples[best][1])/tolerance,
+        mix(from[2],to[2],j/count)];
+      for(let k=1;k<=weight;k++)progress.trail.push(C.between(last,next,k/weight));
       progress.dx+=weight*(point[0]-samples[best][0]);
       progress.dy+=weight*(samples[best][1]-point[1]);
       progress.weight+=weight;progress.at=best;
     }
   }
 
-  function setup({drawScene,prepare,restore,exportFile}){
+  function setup({drawScene,brush,prepare,restore,exportFile}){
     const board=$('trace'),pen=board.getContext('2d');
     const ghost=$('template-model'),canvas=$('geometry'),incoming=$('incoming'),picker=$('design-panel');
     const cards=new Map(),saved=new Map();
     let id='',moves=[],redo=[],color=0,steps=[],strokes=[],angle,view,low;
     let w=0,h=0,box,samples,progress=fresh(),finger=null;
-    let bars=[],placed=[],lastGrowth=-1;
+    let bars=[],placed=[],lastGrowth=-1,preview;
+    let tool,goal,changed=false,edit=null;
+    const demoPen=()=>changed||progress.at?tool:goal;
+    const livePen=()=>movie?.kind==='add'||movie?.kind==='watch'?demoPen():tool;
+    const hint=missing=>missing?'Tap '+missing+', then trace from the dot.':current().hint;
+    const sync=P.controls((next,fromGoal)=>{
+      stopDemo();
+      tool=next;
+      if(edit){
+        moves[edit.index]={...moves[edit.index],brush:tool,paintedOn:color};
+        sync(tool,goal);dirty=true;requestFrame();return;
+      }
+      changed=true;
+      const missing=sync(tool,goal);
+      say(progress.at?'Continue from the dot.':fromGoal?hint(missing):current().hint);
+      render();remember();
+    },()=>!!id&&(!done()||!!edit)&&!finger&&movie?.kind!=='add');
     let movie=null,raf=0,notice=0,dirty=false,labelBox;
     const done=()=>moves.length===steps.length;
     const current=()=>steps[moves.length];
@@ -124,9 +146,9 @@
     const canFinish=()=>progress.at>=(samples.length-1)*.86;
     const tolerance=()=>clamp(min(w,h)*.073,20,38);
     function remember(){
-      if(!id)return;
+      if(!id||edit)return;
       const partial=!done()&&progress.at?{...progress}:null;
-      saved.set(id,{moves:moves.slice(),color,partial,angle:done()?angle.slice():null});
+      saved.set(id,{moves:moves.slice(),color,partial,tool,changed,angle:done()?angle.slice():null});
       try{sessionStorage.setItem(key,JSON.stringify(Object.fromEntries(saved)))}catch{}
     }
     try{
@@ -141,9 +163,16 @@
           !s.moves.every(p=>p&&[p.dx,p.dy].every(v=>Number.isFinite(v)&&abs(v)<=1)))continue;
         if(!Number.isInteger(s.color)||!models[k].choices[s.color])continue;
         if(!Array.isArray(s.angle)||s.angle.length!==2||!s.angle.every(Number.isFinite)||abs(s.angle[1])>PI/2)s.angle=null;
+        for(const move of s.moves){
+          if(!P.valid(move.brush))delete move.brush;
+          if(!Number.isInteger(move.paintedOn)||!models[k].choices[move.paintedOn])delete move.paintedOn;
+          if(!P.validTrail(move.trail))delete move.trail;
+        }
+        if(!P.valid(s.tool))s.tool=null;
         const p=s.partial;
         if(!p||!Number.isInteger(p.at)||p.at<1||p.at>112||p.weight!==p.at||
            ![p.dx,p.dy].every(v=>Number.isFinite(v)&&abs(v)<=p.weight*40))s.partial=null;
+        if(s.partial&&!P.validTrail(p.trail,p.at))p.trail=Array.from({length:p.at+1},()=>[0,0,1]);
         saved.set(k,s);
       }
     }catch{}
@@ -184,12 +213,14 @@
     function start(next){
       if(!isDesign(next))return;
       if(id===next){focus();return}
-      if(id){remember();clear()}else prepare();
+      if(id){finishPaint(false);remember();clear()}else prepare();
       id=next;const s=saved.get(id);
       moves=s?.moves.slice()||[];color=s?.color||0;angle=s?.angle?.slice();
+      tool=P.pick(s?.tool||brush);changed=!!s?.changed;
       redo=[];progress=fresh();
       $('workshop').hidden=board.hidden=false;
-      board.toggleAttribute('data-touch',!!navigator.maxTouchPoints);
+      board.setAttribute('data-touch','');
+      $('edit-part').replaceChildren(new Option('Choose part',''),...P.labels[id].map((label,i)=>new Option((i+1)+'. '+label,i)));
       $('design-name').textContent=models[id].name;
       if(id==='lamp')$('part-map').querySelector('img').src=illustration(id);
       createFinishes();address(id);build(false,s?.partial);focus();
@@ -200,6 +231,7 @@
     }
     function leave(keep){
       if(!id)return;
+      finishPaint(false);
       const result=keep&&done()?snapshot():null;
       remember();clear();id='';address('');
       $('workshop').hidden=board.hidden=ghost.hidden=true;
@@ -223,9 +255,58 @@
     }
     function updateFinish(){
       Array.from($('finishes').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===color)));
+      const first=$('finishes').firstElementChild;
+      const custom=moves.some((m,i)=>m.brush&&m.brush.ink!==P.suggest(id,i,moves).ink);
+      const stops=custom?[...new Set(moves.map((m,i)=>m.brush?.ink||P.suggest(id,i,moves).ink))].map(k=>C.inks[k][1]):
+        C.inks[models[id].choices[0].ink].slice().reverse();
+      const mode=custom?'conic-gradient(':'linear-gradient(135deg,';
+      first.style.setProperty('--paint',mode+stops.concat(custom?stops[0]:[]).join(',')+')');
+      first.title=custom?'Your colors':models[id].choices[0].label+' finish';
+      first.setAttribute('aria-label',first.title);
       const [,i,field]=tuning[id];
       $('adjust-shape').value=Math.round(100*moves[i][field]);
     }
+    const finishHelp='Drag to turn. Tap to edit.';
+    // Work on a copy until Apply. A brush edit only changes the settings
+    // on the selected move, leaving its hand trace and later parts intact.
+    function choosePart(i){
+      if(!done()||finger||!P.labels[id][i])return;
+      stopDemo();
+      if(!edit){
+        edit={moves,tool};
+        moves=moves.slice();
+        document.body.setAttribute('data-retouch','');
+        $('drawing-tools').hidden=$('paint-actions').hidden=false;
+        $('design-edit').hidden=true;
+      }
+      if(dirty)geometry();
+      edit.index=i;
+      tool=P.active(id,i,steps[i],moves);goal=P.suggest(id,i,moves);
+      sync(tool,goal);
+      clearTimeout(notice);
+      $('step-title').textContent=P.labels[id][i];
+      $('step-count').textContent='Part '+(i+1)+' of '+steps.length;
+      say('Change the brush, color or size.');
+      resize(true);
+    }
+    function finishPaint(apply){
+      if(!edit)return;
+      if(!apply)moves=edit.moves;
+      tool=edit.tool;edit=null;
+      document.body.removeAttribute('data-retouch');
+      $('paint-actions').hidden=$('drawing-tools').hidden=true;
+      $('design-edit').hidden=false;
+      $('step-title').textContent='Make it yours';
+      $('step-count').textContent='Complete';
+      say(finishHelp);
+      dirty=true;updateFinish();resize(true);remember();
+    }
+    $('edit-part').onchange=e=>{
+      if(e.target.value!=='')choosePart(Number(e.target.value));
+      e.target.value='';
+    };
+    $('apply-paint').onclick=()=>finishPaint(true);
+    $('cancel-paint').onclick=()=>finishPaint(false);
     function updateModel(){
       dirty=true;requestFrame();remember();
     }
@@ -237,6 +318,12 @@
     function geometry(){
       const previous=steps;
       steps=models[id].make(moves,color);
+      const plain=color?models[id].make(moves):steps;
+      for(let i=0;i<steps.length;i++){
+        const step=steps[i];
+        step.materials=plain[i].strokes.map(s=>s.ink);
+        P.apply(id,i,step,moves[i],moves,color);
+      }
       for(let i=0;i<steps.length;i++){
         const before=previous[i]?.strokes,after=steps[i].strokes;
         if(!before)continue;
@@ -276,19 +363,22 @@
       $('step-count').textContent=ready?'Complete':'Step '+(moves.length+1)+' of '+steps.length;
       milestones();
       $('step-undo').disabled=!moves.length&&!progress.at;$('step-redo').disabled=!redo.length;
-      $('trace-actions').hidden=ready;$('design-edit').hidden=!ready;
+      $('part-picker').hidden=!ready;
+      $('drawing-tools').hidden=$('trace-actions').hidden=ready;$('design-edit').hidden=!ready;
       ghost.hidden=incoming.hidden=ready;
       if(ready)incoming.width=ghost.width=1;
-      board.setAttribute('aria-label',ready?'Drag to rotate the design, or use the arrow keys.':'Drag along the orange path, or press Enter to add the step.');
+      board.setAttribute('aria-label',ready?'Drag to rotate the design, or use the arrow keys. Tap a part to change its brush.':'Drag along the orange path, or press Enter to add the step.');
       if(ready){
         $('step-title').textContent='Make it yours';
-        say('Drag to turn it. Try a color or adjust the shape.');
+        say(finishHelp);
         updateFinish();
         if(!angle)angle=model.to.slice();
       }else{
         angle=model.from.slice();
+        goal=P.suggest(id,moves.length,moves);
+        const missing=sync(tool,goal);
         $('step-title').textContent=current().title;
-        say(resume?'Continue from the orange dot.':moves.length||current().view?current().hint:'Drag the orange dot along the dashed line.');
+        say(resume?'Continue from the orange dot.':changed?current().hint:hint(missing));
       }
       const turn=ready&&reveal&&!reduced.matches;
       if(previous){
@@ -329,8 +419,12 @@
       }
       // For a construction lesson, show only the next part in pale ink.
       // The rest of the model is revealed as each part is built.
-      const withPart=placed.concat(part.strokes);
-      drawScene(view,part.view?withPart:strokes,low,false);
+      preview={...part,strokes:part.strokes.slice()};
+      // A pale reference keeps the example's colors until the artist
+      // picks a tool or starts drawing. Preview changes never edit a move.
+      if(changed||progress.at||finger)P.apply(id,moves.length,preview,{brush:livePen(),paintedOn:color},moves,color);
+      const withPart=placed.concat(preview.strokes);
+      drawScene(view,part.view?withPart:withPart.concat(steps.slice(moves.length+1).flatMap(s=>s.strokes)),low,false);
       ghost.width=canvas.width;ghost.height=canvas.height;
       ghost.getContext('2d').drawImage(canvas,0,0);
       if(part.grow==null){
@@ -375,7 +469,7 @@
       pen.textAlign='center';pen.textBaseline='middle';pen.fillStyle='white';pen.fillText(label,x,y+.2);
     }
     function grow(index,end){
-      const step=current(),t=index/end;
+      const step=preview,t=index/end;
       if(step.grow==null){incoming.style.opacity=String(C.smooth(t));return}
       incoming.style.opacity='0';
       if(index===lastGrowth)return;
@@ -392,16 +486,49 @@
       }
       drawScene(view,placed.concat(next),low,false,!!index);
     }
+    // Draw on the overlay immediately. A little smoothing steadies a
+    // finger while the saved samples still follow the artist's own curve.
+    function wetLine(index){
+      const {style,ink,width}=livePen(),palette=C.inks[ink];
+      const trace=progress.trail,amount=tolerance();
+      const raw=samples.slice(0,index+1).map(([x,y],j)=>{
+        const [dx,dy,p]=trace[j]||[0,0,1];
+        return [x+dx*amount,y+dy*amount,p];
+      });
+      const pts=C.fair(raw,2),left=[],right=[];
+      const [a,b]=pts[0],[u,v]=pts.at(-1);
+      const hue=pen.createLinearGradient(a,b,u,v);
+      palette.forEach((color,j)=>hue.addColorStop(j/(palette.length-1),color));
+      let normal=[0,1];
+      for(let j=0;j<=index;j++){
+        const [x,y,force]=pts[j],t=j/index;
+        const before=pts[max(0,j-2)],after=pts[min(index,j+2)];
+        const dx=after[0]-before[0],dy=after[1]-before[1],d=hypot(dx,dy);
+        if(d>.01)normal=[-dy/d,dx/d];
+        const flat=style==='ribbon'?.2+.8*abs(Math.cos((t-.4)*2.95)):1;
+        const r=max(.4,width*.5*P.nib(style,t)*flat*force);
+        left.push([x+normal[0]*r,y+normal[1]*r]);
+        right.push([x-normal[0]*r,y-normal[1]*r]);
+      }
+      pen.beginPath();
+      for(const [x,y] of left)pen.lineTo(x,y);
+      for(const [x,y] of right.reverse())pen.lineTo(x,y);
+      pen.closePath();
+      pen.fillStyle=hue;pen.fill();
+      pen.lineWidth=1.4;pen.strokeStyle=ink==='bone'||ink==='pearl'?'#72552e8c':'#201a1924';pen.stroke();
+      line(left,0,index,'#ffffff91',1.15);
+      return [u,v];
+    }
     function paint(index=progress.at){
-      const end=samples.length-1,here=samples[index],target=samples[end];
-      const orange='#d84008',ink='#982905',white='#fffefa';
+      const end=samples.length-1,target=samples[end];
+      const orange='#d84008',white='#fffefa';
       pen.clearRect(0,0,w,h);labelBox=null;
       grow(index,end);
       pen.lineCap='round';pen.lineJoin='round';
-      line(samples,0,end,white,8);
+      line(samples,index,end,white,8);
       line(samples,index,end,orange,3.6,[5,8]);
-      line(samples,0,index,ink,5);
       pen.setLineDash([]);
+      const here=index?wetLine(index):samples[0];
       const mid=Math.round(mix(index,end,.54));
       if(mid>index&&distance(samples[mid],here)>27&&distance(samples[mid],target)>25){
         const p=samples[mid],q=samples[mid-1];
@@ -410,8 +537,12 @@
         pen.lineWidth=6;pen.strokeStyle=white;pen.stroke();pen.lineWidth=3.5;pen.strokeStyle=orange;pen.stroke();pen.restore();
       }
       dot(target,10,white);dot(target,8,orange);dot(target,5,white);
-      dot(here,finger?20:17,'#e851162b');dot(here,12,white);dot(here,9.5,orange);
-      dot(here,3.2,white);
+      if(finger&&index){
+        dot(here,6,white);dot(here,4,C.inks[tool.ink][0]);
+      }else{
+        dot(here,17,'#e851162b');dot(here,12,white);dot(here,9.5,orange);
+        dot(here,3.2,white);
+      }
       if(!finger&&!movie)tag(here,index?'Continue':'Start');
       bars[moves.length].style.setProperty('--fill',100*index/end+'%');
     }
@@ -442,7 +573,7 @@
         const add=movie.kind==='add';
         movie=null;resetWatch();
         if(add){advance(false);return}
-        paint();say(progress.at?'Keep going from the dot.':'Your turn. Drag from the dot to the ring.');
+        render();say(progress.at?'Keep going from the dot.':'Your turn. Drag from the dot to the ring.');
       }else{
         const index=Math.round(mix(progress.at,samples.length-1,min(1,v*1.06)));
         paint(index);
@@ -460,7 +591,7 @@
       const moving=movie.kind==='focus';
       movie=null;resetWatch();board.removeAttribute('aria-busy');
       if(moving){render();remember()}
-      else if(!done()){paint();say(current().hint)}
+      else if(!done()){render();say(current().hint)}
       else {render();remember()}
     }
     function demo(add){
@@ -468,6 +599,7 @@
       if(movie){const watching=movie.kind==='watch';stopDemo();if(!add&&watching)return}
       if(add&&reduced.matches){advance(false);return}
       movie={kind:add?'add':'watch',start:performance.now(),duration:add?480:2000};
+      render();
       if(add)$('add-step').disabled=true;
       else{
         const b=$('watch-step');
@@ -481,11 +613,22 @@
       if(done())return;
       const divisor=max(1,progress.weight)*tolerance()*.56;
       const value=d=>byHand?clamp(d/divisor,-1,1):0;
-      moves.push({dx:value(progress.dx),dy:value(progress.dy)});
+      const move={dx:value(progress.dx),dy:value(progress.dy)};
+      if(byHand||changed||progress.at)move.brush=P.pick(tool);
+      else if(id==='lamp'&&(moves.length===11||moves.length===12)&&moves.at(-1)?.brush)move.brush=P.pick(goal);
+      if(move.brush&&color)move.paintedOn=color;
+      if(progress.at){
+        const trail=progress.trail.slice();
+        const rest=112-progress.at;
+        for(let k=1;k<=rest;k++)trail.push(C.between(progress.trail.at(-1),[0,0,1],k/rest));
+        move.trail=progress.reversed?trail.reverse():trail;
+      }
+      moves.push(move);changed=false;
       redo=[];build(true);focus();
     }
     function travel(forward){
       if(finger)return;
+      if(edit){finishPaint(false);return}
       stopDemo();
       if(!forward&&progress.at){
         if(progress.reversed)samples.reverse();
@@ -493,11 +636,15 @@
       }
       const source=forward?redo:moves;
       if(!source.length)return;
-      (forward?moves:redo).push(source.pop());
+      const entry=source.pop();
+      (forward?moves:redo).push(entry);
+      if(entry.brush)tool=P.pick(entry.brush);
+      changed=!!entry.brush&&!forward;
       build(forward);focus();
     }
 
-    const local=e=>[e.clientX-box.left,e.clientY-box.top];
+    const local=e=>[e.clientX-box.left,e.clientY-box.top,
+      e.pointerType==='pen'&&e.pressure>.01?.32+e.pressure*1.2:1];
     function down(e){
       if(finger||e.button!==0||movie?.kind==='add')return;
       e.preventDefault();stopDemo();board.setAttribute('data-touch','');focus();
@@ -517,14 +664,20 @@
         }
       }
       board.setPointerCapture(e.pointerId);
-      finger={id:e.pointerId,last:pos,start:pos,angle,at:progress.at};
-      if(!done()){say('Follow the line to the ring.');paint()}
+      finger={id:e.pointerId,last:pos,start:pos,angle,at:progress.at,moved:false};
+      if(!done()){
+        if(!progress.at)progress.trail[0]=[0,0,pos[2]];
+        say('Follow the line to the ring.');
+        if(!changed&&!progress.at)render();else paint();
+      }
     }
     function move(e){
       if(finger?.id!==e.pointerId)return;
       const pos=local(e);
       if(done()){
         const scale=4.1/min(w,h),start=finger.start;
+        if(!finger.moved&&distance(start,pos)<5)return;
+        finger.moved=true;
         angle=[finger.angle[0]-(pos[0]-start[0])*scale,clamp(finger.angle[1]+(pos[1]-start[1])*scale,-PI/2,PI/2)];
         requestFrame();return;
       }
@@ -540,8 +693,15 @@
     function up(e){
       if(finger?.id!==e.pointerId)return;
       move(e);
-      const at=finger.at;finger=null;
-      if(done()){remember();requestFrame();return}
+      const {at,moved,start}=finger;finger=null;
+      if(done()){
+        if(!moved){
+          if(dirty)render();
+          const picked=P.hit(steps,view,start[0],start[1],e.pointerType==='touch'?17:7);
+          if(picked!==-1)choosePart(picked);
+        }
+        remember();requestFrame();return;
+      }
       if(canFinish()){advance(true);return}
       $('step-undo').disabled=!moves.length&&!progress.at;
       if(at===progress.at){demo(false);return}
@@ -570,9 +730,9 @@
       board.removeAttribute('data-touch');
       const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
       if(k==='escape'){
-        if(finger)cancel();else if(movie&&movie.kind!=='focus')stopDemo();else leave(false);
+        if(finger)cancel();else if(edit)finishPaint(false);else if(movie&&movie.kind!=='focus')stopDemo();else leave(false);
       }else if(cmd&&(k==='z'||k==='y'))travel(k==='y'||e.shiftKey);
-      else if(cmd&&k==='s'&&done())$('save-design').click();
+      else if(cmd&&k==='s'&&done()){finishPaint(true);$('save-design').click()}
       else if(e.target===board&&['enter',' '].includes(k)&&!done()){
         if(!e.repeat)demo(true);
       }else if(e.target===board&&done()&&['home','arrowleft','arrowright','arrowup','arrowdown'].includes(k)){
@@ -593,7 +753,7 @@
     }
     function notify(text){
       clearTimeout(notice);say(text);
-      notice=setTimeout(()=>{if(id&&done())say('Drag to turn it. Try a color or adjust the shape.')},3500);
+      notice=setTimeout(()=>{if(id&&done())say(finishHelp)},3500);
     }
     // A close-up can hide where a fitting belongs. Show the actual lamp,
     // with the same view as the finished design and its current path marked.
@@ -632,7 +792,7 @@
     $('save-design').onclick=()=>{stopDemo();exportFile()};
     $('edit-design').onclick=()=>leave(true);
     $('again').onclick=()=>{
-      redo=moves.slice().reverse();moves=[];build();focus();
+      redo=moves.slice().reverse();moves=[];changed=false;color=0;build();focus();
     };
     window.addEventListener('blur',cancel);
     window.addEventListener('pagehide',remember);

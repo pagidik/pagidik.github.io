@@ -964,7 +964,7 @@
   // Entering a guide leaves the free drawing and its undo stack intact.
   // Only Edit sketch commits the finished design to this workspace.
   guides=window.setupGuides?.({
-    drawScene,
+    drawScene,brush,
     prepare(){stopMotion();if(drag)cancelGesture();hover=null;spaceHeld=false},
     restore(result){
       resize();
