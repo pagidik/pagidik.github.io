@@ -197,10 +197,12 @@
       return el;
     }
     const describe=(key,v)=>key==='style'?names[v]:key==='ink'?colors[v]:v+' px';
-    function select(key,v,fromGoal=false){
+    function select(key,v){
       if(!canChange())return;
       const next={...pen,[key]:v};
-      if(valid(next))onChange(next,fromGoal);
+      // A swipe, keyboard choice and tap on a suggestion all count
+      // as matching the setting. Keep the remaining instructions visible.
+      if(valid(next))onChange(next,v===goal[key]);
     }
     for(const [key,label] of Object.entries(names)){
       const source=document.querySelector('#brush-panel [data-style="'+key+'"] svg');
@@ -261,7 +263,7 @@
     dial('style',Object.keys(names));dial('ink',Object.keys(colors));
     $('pen-width').oninput=e=>select('width',Number(e.target.value));
     const keys=['style','ink','width'];
-    for(const k of keys)$('goal-'+k).onclick=()=>select(k,goal[k],true);
+    for(const k of keys)$('goal-'+k).onclick=()=>select(k,goal[k]);
     function sync(next,target){
       pen=next;goal=target;
       const missing=keys.filter(k=>pen[k]!==goal[k]).map(k=>describe(k,goal[k]));
